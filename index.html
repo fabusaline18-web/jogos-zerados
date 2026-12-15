@@ -240,7 +240,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.11.0";
+const VERSAO = "1.11.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -519,24 +519,41 @@ document.getElementById("btnConfirmarNao").addEventListener("click", () => {
   document.getElementById("dlgConfirmar").close();
   confirmarAcao = null;
 });
+let qrPartes = [], qrAtual = 0;
+function mostrarParteQR() {
+  const area = document.getElementById("areaQR");
+  const qr = qrcode(0, "L");
+  qr.addData(qrPartes[qrAtual]);
+  qr.make();
+  area.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true }) +
+    '<p class="hint"><b>Parte ' + (qrAtual + 1) + ' de ' + qrPartes.length + '</b> — aponta a câmera do outro aparelho, copia o texto que aparecer e cola em Restaurar. ' +
+    (qrPartes.length > 1 ? 'Depois volta aqui, toca em Próxima parte e repete até a última.' : '') + '</p>' +
+    (qrPartes.length > 1 ? '<div class="linha-botoes" style="justify-content:center">' +
+      '<button class="botao secundario" id="qrAnterior">← Anterior</button>' +
+      '<button class="botao" id="qrProxima">Próxima parte →</button></div>' : '');
+  const svg = area.querySelector("svg");
+  svg.style.maxWidth = "320px"; svg.style.width = "100%";
+  svg.style.background = "#fff"; svg.style.borderRadius = "12px";
+  const ant = document.getElementById("qrAnterior");
+  const prox = document.getElementById("qrProxima");
+  if (ant) ant.addEventListener("click", () => { qrAtual = Math.max(0, qrAtual - 1); mostrarParteQR(); });
+  if (prox) prox.addEventListener("click", () => { qrAtual = Math.min(qrPartes.length - 1, qrAtual + 1); mostrarParteQR(); });
+}
 document.getElementById("btnQR").addEventListener("click", async () => {
   const area = document.getElementById("areaQR");
   if (area.style.display !== "none") { area.style.display = "none"; return; }
   await atualizarCodigo();
   const codigo = document.getElementById("codigoGuardar").value;
-  try {
-    const qr = qrcode(0, "L");
-    qr.addData(codigo);
-    qr.make();
-    area.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true }) +
-      '<p class="hint">Aponta a câmera do outro aparelho para este QR Code, copia o código que aparecer e cola em Restaurar.</p>';
-    area.querySelector("svg").style.maxWidth = "320px";
-    area.querySelector("svg").style.width = "100%";
-    area.querySelector("svg").style.background = "#fff";
-    area.querySelector("svg").style.borderRadius = "12px";
-  } catch (e) {
-    area.innerHTML = '<p class="hint">Sua lista ficou grande demais para caber num QR Code. Usa o código copiado mesmo.</p>';
+  const TAMANHO = 1600;
+  const total = Math.ceil(codigo.length / TAMANHO);
+  qrPartes = [];
+  for (let i = 0; i < total; i++) {
+    qrPartes.push(total > 1
+      ? "JZQ" + (i + 1) + "/" + total + ":" + codigo.slice(i * TAMANHO, (i + 1) * TAMANHO)
+      : codigo);
   }
+  qrAtual = 0;
+  mostrarParteQR();
   area.style.display = "";
 });
 document.getElementById("btnCopiar").addEventListener("click", async () => {
@@ -550,12 +567,29 @@ document.getElementById("btnCopiar").addEventListener("click", async () => {
     mostrarToast("Código copiado! 🔐", null);
   }
 });
+let partesRecebidas = {};
 document.getElementById("btnRestaurar").addEventListener("click", async () => {
   const campo = document.getElementById("codigoRestaurar");
-  if (!campo.value.trim()) { alert("Cola o código primeiro. 🙂"); return; }
+  const texto = campo.value.trim().replace(/\s+/g, "");
+  if (!texto) { alert("Cola o código primeiro. 🙂"); return; }
+  let codigoFinal = texto;
+  const parte = texto.match(/^JZQ(\d+)\/(\d+):(.+)$/);
+  if (parte) {
+    partesRecebidas[parte[1]] = parte[3];
+    const total = Number(parte[2]);
+    const recebidas = Object.keys(partesRecebidas).length;
+    campo.value = "";
+    if (recebidas < total) {
+      alert("Parte " + parte[1] + " de " + total + " recebida. Faltam " + (total - recebidas) +
+        " — escaneia a próxima parte, cola aqui e toca em Restaurar de novo.");
+      return;
+    }
+    codigoFinal = Array.from({ length: total }, (_, i) => partesRecebidas[i + 1]).join("");
+    partesRecebidas = {};
+  }
   let novos;
   try {
-    novos = await lerCodigo(campo.value);
+    novos = await lerCodigo(codigoFinal);
   } catch (e) {
     alert("Esse código não deu certo. Confere se copiou ele inteirinho e tenta de novo.");
     return;
