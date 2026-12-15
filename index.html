@@ -229,7 +229,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.3.0";
+const VERSAO = "1.3.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -556,7 +556,12 @@ const CORES = {
   vermelho: { nome: "Vermelho",   header: "#7a1616", accent: "#ff9d8a", dark: "#451010", botao: "#c92a2a" },
   azul:     { nome: "Azul",       header: "#14406e", accent: "#8ac6ff", dark: "#102a47", botao: "#1971c2" },
   roxo:     { nome: "Roxo",       header: "#45247a", accent: "#c4a3ff", dark: "#2a1747", botao: "#7048c9" },
-  laranja:  { nome: "Laranja",    header: "#8a4a10", accent: "#ffc078", dark: "#472a0d", botao: "#e07b1f" }
+  laranja:  { nome: "Laranja",    header: "#8a4a10", accent: "#ffc078", dark: "#472a0d", botao: "#e07b1f" },
+  vinho:    { nome: "Vinho",            header: "#632d3e", accent: "#e8a7bd", dark: "#3d1a26", botao: "#8a3d57" },
+  carvao:   { nome: "Preto carvão",     header: "#25242a", accent: "#b9b4c7", dark: "#17161b", botao: "#45424f" },
+  azulcinza:{ nome: "Azul acinzentado", header: "#4a5a6b", accent: "#b9c9d9", dark: "#2e3a47", botao: "#788a9b" },
+  malva:    { nome: "Malva",            header: "#7a5f76", accent: "#e6d2e3", dark: "#4c3a49", botao: "#b49aae" },
+  conhaque: { nome: "Marrom conhaque",  header: "#6b4a35", accent: "#e3c3a8", dark: "#43301f", botao: "#a17c5d" }
 };
 function aplicarCor(chave) {
   const c = CORES[chave] || CORES.verde;
