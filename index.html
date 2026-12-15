@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.8.2";
+const VERSAO = "1.8.3";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -638,7 +638,7 @@ function aplicarArea(area) {
     if (cfg.modo === "solido" || v === 0) {
       fundo = c1.header;
     } else if (cfg.cor2 && cfg.cor2 !== cfg.cor1) {
-      fundo = "linear-gradient(135deg," + c1.header + " 0%," + c2.header + " " + v + "%)";
+      fundo = "linear-gradient(135deg," + c1.header + " " + (100 - v) + "%," + c2.header + " 100%)";
     } else {
       fundo = "linear-gradient(160deg," + misturar(c1.header, "#ffffff", 100 - v * 0.36) + "," +
         c1.header + " 45%," + misturar(c1.header, "#000000", 100 - v * 0.8) + ")";
@@ -765,7 +765,7 @@ function montarPersonalizacao() {
     if (cfg.modo === "degrade") {
       const p = document.createElement("p");
       p.className = "hint"; p.style.marginTop = "12px";
-      p.innerHTML = "Até onde a segunda cor avança: <b>" + cfg.intensidade + "%</b>";
+      p.innerHTML = "Força da segunda cor: <b>" + cfg.intensidade + "%</b>";
       bloco.appendChild(p);
       const faixa = document.createElement("input");
       faixa.type = "range"; faixa.min = "0"; faixa.max = "100"; faixa.value = cfg.intensidade;
@@ -775,7 +775,7 @@ function montarPersonalizacao() {
         const atual = lerArea(area); atual.intensidade = Number(faixa.value);
         localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
         aplicarArea(area);
-        p.innerHTML = "Até onde a segunda cor avança: <b>" + faixa.value + "%</b>";
+        p.innerHTML = "Força da segunda cor: <b>" + faixa.value + "%</b>";
       });
       bloco.appendChild(faixa);
     }
