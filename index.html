@@ -40,7 +40,7 @@ header h1{margin:0;font-size:31px;font-weight:700;font-family:Georgia,"Times New
   display:flex;align-items:center;gap:12px;padding-right:52px}
 header h1 .icone-xbox{width:40px;height:40px;flex:none}
 .contadores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.contadores .placar:first-child{grid-column:1/-1}
+.contadores.com-platina .placar:first-child{grid-column:1/-1}
 .placar{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.34);
   border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 16px 10px 12px;min-width:0}
 .placar svg{width:44px;height:44px;flex:none}
@@ -232,7 +232,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.4";
+const VERSAO = "1.4.5";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -298,7 +298,7 @@ function renderizar() {
   const totalPlatinas = jogos.filter(j => j.p).length;
   document.getElementById("totalPlatinas").textContent = totalPlatinas;
   document.getElementById("placarPlatina").style.display = totalPlatinas ? "" : "none";
-  document.getElementById("placarMiticas").style.gridColumn = totalPlatinas ? "" : "1/-1";
+  document.querySelector(".contadores").classList.toggle("com-platina", !!totalPlatinas);
 
   const lista = document.getElementById("lista");
   if (!jogos.length) {
