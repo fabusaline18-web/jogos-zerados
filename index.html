@@ -242,13 +242,30 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.13.0";
+const VERSAO = "1.13.1";
 const NOVIDADES = {
-  "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
-    "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
+  "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
+  "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
+  "1.12.1": "<p><b>1.12.1</b> — degradê das abas funciona também com a primeira cor em “Padrão”.</p>",
+  "1.12.0": "<p><b>1.12.0</b> — compartilhar o código pelo WhatsApp, baixar arquivo da lista e importar arquivo.</p>",
+  "1.11.1": "<p><b>1.11.1</b> — QR Code em partes para listas grandes (depois removido).</p>",
+  "1.11.0": "<p><b>1.11.0</b> — QR Code para passar a lista entre aparelhos (depois removido).</p>",
+  "1.10.5": "<p><b>1.10.5</b> — transparência completa e ícone da Mítica limpo: estrela rosa com diamante, sem volta em volta.</p>",
+  "1.10.0": "<p><b>1.10.0</b> — opacidade do cabeçalho e das abas, para ver a foto de fundo.</p>",
+  "1.9.0": "<p><b>1.9.0</b> — suavidade da mistura do degradê.</p>",
+  "1.8.0": "<p><b>1.8.0</b> — cor personalizada por código (#hex).</p>",
+  "1.7.0": "<p><b>1.7.0</b> — cabeçalho e abas separados, cada um com cor sólida ou degradê de duas cores.</p>",
+  "1.6.0": "<p><b>1.6.0</b> — mais cores e barrinha de intensidade.</p>",
+  "1.5.0": "<p><b>1.5.0</b> — cor das abas dos anos separada.</p>",
+  "1.4.0": "<p><b>1.4.0</b> — Platina ao lado da Mítica; o placar dela só aparece com a primeira.</p>",
+  "1.3.0": "<p><b>1.3.0</b> — cabeçalho estilo console, título em Georgia e ícone do próprio aplicativo.</p>",
+  "1.2.0": "<p><b>1.2.0</b> — engrenagem de Configurações.</p>",
+  "1.1.0": "<p><b>1.1.0</b> — cores personalizáveis e foto de fundo do aparelho.</p>",
+  "1.0.0": "<p><b>1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
+    "<li>Sua lista de jogos zerados por ano, com busca e filtro de troféus</li>" +
     "<li>Botão “+ Zerei um jogo!” para adicionar o próximo</li>" +
     "<li>Código de guardar/restaurar para levar sua lista para outro aparelho</li>" +
-    "<li>Tema claro, escuro ou automático — tudo salvo só no seu aparelho, sem conta e sem internet</li></ul>"
+    "<li>Tema claro, escuro ou automático — tudo salvo só no seu aparelho</li></ul>"
 };
 const CHAVE = "jogos:lista";
 const CHAVE_VERSAO = "jogos:versao-vista";
@@ -548,10 +565,10 @@ document.getElementById("arquivoRestaurar").addEventListener("change", async ev 
 });
 document.getElementById("btnImagem").addEventListener("click", async () => {
   const ano = String(new Date().getFullYear());
-  const doAno = jogos.filter(j => !j.antes && j.data && j.data.startsWith(ano))
-    .sort((a, b) => a.data.localeCompare(b.data));
-  const miticas = doAno.filter(j => j.mitica).length;
-  const platinas = doAno.filter(j => j.platina).length;
+  const doAno = jogos.filter(j => !j.antes && j.d && j.d.startsWith(ano))
+    .sort((a, b) => a.d.localeCompare(b.d));
+  const miticas = doAno.filter(j => j.m).length;
+  const platinas = doAno.filter(j => j.p).length;
   const W = 1080, linha = 54;
   const cabecalho = 430, rodape = 120;
   const H = Math.max(1350, cabecalho + doAno.length * linha + rodape);
@@ -583,12 +600,12 @@ document.getElementById("btnImagem").addEventListener("click", async () => {
     ctx.fillStyle = "#9aa4b2";
     ctx.fillText(String(i + 1).padStart(2, "0"), 90, y);
     ctx.fillStyle = "#ffffff";
-    let nome = j.nome;
+    let nome = j.n;
     while (ctx.measureText(nome).width > 740 && nome.length > 4) nome = nome.slice(0, -2);
-    if (nome !== j.nome) nome = nome.trim() + "…";
+    if (nome !== j.n) nome = nome.trim() + "…";
     ctx.fillText(nome, 180, y);
-    if (j.mitica) { ctx.fillStyle = "#f43f8e"; ctx.fillText("★", 950, y); }
-    if (j.platina) { ctx.fillStyle = "#cfe6ff"; ctx.fillText("🏆", 1000, y); }
+    if (j.m) { ctx.fillStyle = "#f43f8e"; ctx.fillText("★", 950, y); }
+    if (j.p) { ctx.fillStyle = "#cfe6ff"; ctx.fillText("🏆", 1000, y); }
     y += linha;
   });
   ctx.textAlign = "center";
@@ -968,7 +985,7 @@ if (window.matchMedia) {
 }
 function mostrarNovidades() {
   document.getElementById("novidadesTexto").innerHTML =
-    NOVIDADES[VERSAO] || "<p>Versão " + VERSAO + ".</p>";
+    Object.values(NOVIDADES).join("");
   document.getElementById("dlgNovidades").showModal();
 }
 document.getElementById("btnNovidades").addEventListener("click", mostrarNovidades);
