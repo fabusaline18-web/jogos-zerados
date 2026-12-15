@@ -41,15 +41,15 @@ header h1{margin:0;font-size:31px;font-weight:700;font-family:Georgia,"Times New
 header h1 .icone-xbox{width:40px;height:40px;flex:none}
 .contadores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .contadores.com-platina .placar:first-child{grid-column:1/-1}
-.placar{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.34);
+.placar{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,#000000 calc(var(--opacidade-cabecalho,100) * .34%),transparent);
   border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 16px 10px 12px;min-width:0}
 .placar svg{width:44px;height:44px;flex:none}
 .placar .numero{font-size:30px;font-weight:800;line-height:1}
 .placar .rotulo{font-size:13px;opacity:.88;margin-top:3px}
 .busca{display:flex;gap:8px;margin-top:14px}
-.busca input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;font-size:16px;background:rgba(0,0,0,.34);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.busca input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;font-size:16px;background:color-mix(in srgb,#000000 calc(var(--opacidade-cabecalho,100) * .34%),transparent);color:#fff;border:1px solid rgba(255,255,255,.22)}
 .busca input[type=search]::placeholder{color:rgba(255,255,255,.65)}
-.busca label{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+.busca label{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,#ffffff calc(var(--opacidade-cabecalho,100) * .14%),transparent);
   padding:0 12px;border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap}
 .busca input[type=checkbox]{width:18px;height:18px;accent-color:#7ce787}
 main{max-width:760px;margin:0 auto;padding:14px 14px 0}
@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.10.1";
+const VERSAO = "1.10.2";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -632,7 +632,9 @@ function aplicarArea(area) {
     (chave.startsWith("#") ? { header: chave, accent: "#ffffff", dark: chave, botao: chave } : CORES[chave]);
   const c1 = resolver(cfg.cor1);
   if (!c1) {
-    raiz.removeProperty(AREAS[area].variavel);
+    const op = Math.max(0, Math.min(100, Number(cfg.opacidade ?? 100)));
+    raiz.setProperty(AREAS[area].variavel,
+      "color-mix(in srgb,var(--surface) " + op + "%,transparent)");
     if (area === "aba") raiz.removeProperty("--aba-texto");
   } else {
     const c2 = resolver(cfg.cor2) || c1;
@@ -654,6 +656,7 @@ function aplicarArea(area) {
         comOpacidade(c1.header) + " 45%," + comOpacidade(misturar(c1.header, "#000000", 100 - v * 0.8)) + ")";
     }
     raiz.setProperty(AREAS[area].variavel, fundo);
+    if (area === "cabecalho") raiz.setProperty("--opacidade-cabecalho", opacidade);
     if (area === "aba") raiz.setProperty("--aba-texto", "#ffffff");
     if (area === "cabecalho") {
       raiz.setProperty("--header", c1.header);
