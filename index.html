@@ -232,7 +232,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.3";
+const VERSAO = "1.4.4";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -318,7 +318,7 @@ function renderizar() {
   const nomes = Object.keys(secoes).sort((a, b) => ordemSecao(b) - ordemSecao(a));
   const filtrando = !!(termo || soMiticas);
   lista.innerHTML = nomes.map((nome, idx) => {
-    const itens = secoes[nome].slice().sort((a, b) => (a.d || "").localeCompare(b.d || ""));
+    const itens = secoes[nome].slice().sort((a, b) => (b.d || "").localeCompare(a.d || ""));
     const miticas = itens.filter(j => j.m).length;
     const platinas = itens.filter(j => j.p).length;
     const aberto = filtrando || idx === 0 ? " open" : "";
