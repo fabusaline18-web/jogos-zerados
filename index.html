@@ -47,7 +47,8 @@ header h1 .icone-xbox{width:40px;height:40px;flex:none}
 .placar .numero{font-size:30px;font-weight:800;line-height:1}
 .placar .rotulo{font-size:13px;opacity:.88;margin-top:3px}
 .busca{display:flex;gap:8px;margin-top:14px}
-.busca input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:none;font-size:16px}
+.busca input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;font-size:16px;background:rgba(0,0,0,.34);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.busca input[type=search]::placeholder{color:rgba(255,255,255,.65)}
 .busca label{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
   padding:0 12px;border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap}
 .busca input[type=checkbox]{width:18px;height:18px;accent-color:#7ce787}
@@ -232,7 +233,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.5";
+const VERSAO = "1.4.6";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
