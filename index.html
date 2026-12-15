@@ -57,7 +57,7 @@ details.ano{background:var(--surface);border:1px solid var(--border);border-radi
   margin-bottom:12px;overflow:hidden}
 details.ano>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:18px;font-weight:700;
   display:flex;justify-content:space-between;gap:10px;align-items:center;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--aba,var(--surface)) var(--degrade-claro,82%),#ffffff),var(--aba,var(--surface)) 45%,color-mix(in srgb,var(--aba,var(--surface)) var(--degrade-escuro,60%),#000000));
+  background:var(--fundo-aba,var(--surface));
   color:var(--aba-texto,var(--text))}
 details.ano>summary .resumo{color:var(--aba-texto,var(--muted));opacity:.85}
 details.ano>summary::-webkit-details-marker{display:none}
@@ -171,12 +171,7 @@ header{position:sticky}
       <option value="light">Claro</option>
       <option value="dark">Escuro</option>
     </select>
-    <p class="hint" style="margin-top:18px"><b>Cor do aplicativo:</b></p>
-    <div class="cores" id="cores"></div>
-    <p class="hint" style="margin-top:18px"><b>Cor das abas dos anos:</b> só a barrinha do ano muda; dentro continua como está.</p>
-    <div class="cores" id="coresAbas"></div>
-    <p class="hint" style="margin-top:18px"><b>Intensidade do degradê:</b> <span id="degradeValor">50%</span></p>
-    <input type="range" id="degrade" min="0" max="100" value="50" style="width:100%" aria-label="Intensidade do degradê">
+    <div id="personalizacao"></div>
     <p class="hint" style="margin-top:18px"><b>Foto de fundo:</b> escolha uma foto do aparelho (vale baixar uma do Pinterest antes e escolher aqui). Ela fica só neste aparelho.</p>
     <div class="linha-botoes">
       <label class="botao secundario" style="cursor:pointer">Escolher foto<input type="file" id="fotoFundo" accept="image/*" hidden></label>
@@ -240,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.6.0";
+const VERSAO = "1.7.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -594,67 +589,144 @@ const CORES = {
   magenta:  { nome: "Magenta",          header: "#7d1458", accent: "#ffb3e2", dark: "#4d0c37", botao: "#c2188a" },
   grafite:  { nome: "Grafite",          header: "#33383f", accent: "#c3cad4", dark: "#1e2126", botao: "#565e69" }
 };
-function aplicarCor(chave) {
-  const c = CORES[chave] || CORES.verde;
-  const raiz = document.documentElement.style;
-  raiz.setProperty("--header", c.header);
-  raiz.setProperty("--accent", c.accent);
-  raiz.setProperty("--accent-dark", c.dark);
-  raiz.setProperty("--botao", c.botao);
-  const meta = document.getElementById("metaTema");
-  if (meta) meta.setAttribute("content", c.header);
-  document.querySelectorAll("#cores button").forEach(b =>
-    b.classList.toggle("ativa", b.dataset.cor === chave));
-  try { localStorage.setItem("jogos:cor", chave); } catch (e) {}
-}
-const caixaCores = document.getElementById("cores");
-Object.entries(CORES).forEach(([chave, c]) => {
-  const b = document.createElement("button");
-  b.dataset.cor = chave; b.title = c.nome; b.setAttribute("aria-label", c.nome);
-  b.style.background = c.botao;
-  b.addEventListener("click", () => aplicarCor(chave));
-  caixaCores.appendChild(b);
-});
-try { aplicarCor(localStorage.getItem("jogos:cor") || "verde"); } catch (e) { aplicarCor("verde"); }
-function aplicarCorAba(chave) {
-  const raiz = document.documentElement.style;
-  if (chave && CORES[chave]) {
-    raiz.setProperty("--aba", CORES[chave].header);
-    raiz.setProperty("--aba-texto", "#ffffff");
-  } else {
-    raiz.removeProperty("--aba");
-    raiz.removeProperty("--aba-texto");
-    chave = "";
+// Personalização separada: cabeçalho e abas, cada um sólido ou degradê de duas cores.
+const AREAS = {
+  cabecalho: { titulo: "Cabeçalho do aplicativo", variavel: "--fundo-cabecalho", padrao: "verde" },
+  aba: { titulo: "Abas dos anos (só a barrinha do ano)", variavel: "--fundo-aba", padrao: "" }
+};
+function lerArea(area) {
+  try {
+    const salvo = JSON.parse(localStorage.getItem("jogos:area-" + area) || "null");
+    if (salvo) return salvo;
+  } catch (e) {}
+  if (area === "cabecalho") {
+    let antiga = "verde";
+    try { antiga = localStorage.getItem("jogos:cor") || "verde"; } catch (e) {}
+    return { modo: "degrade", cor1: antiga, cor2: antiga, intensidade: 50 };
   }
-  document.querySelectorAll("#coresAbas button").forEach(b =>
-    b.classList.toggle("ativa", b.dataset.cor === chave));
-  try { localStorage.setItem("jogos:cor-aba", chave); } catch (e) {}
+  let antigaAba = "";
+  try { antigaAba = localStorage.getItem("jogos:cor-aba") || ""; } catch (e) {}
+  return { modo: "degrade", cor1: antigaAba, cor2: antigaAba, intensidade: 50 };
 }
-const caixaAbas = document.getElementById("coresAbas");
-const btnPadrao = document.createElement("button");
-btnPadrao.dataset.cor = ""; btnPadrao.title = "Padrão"; btnPadrao.setAttribute("aria-label", "Padrão");
-btnPadrao.style.background = "linear-gradient(135deg,#3a4356 50%,#171c26 50%)";
-btnPadrao.addEventListener("click", () => aplicarCorAba(""));
-caixaAbas.appendChild(btnPadrao);
-Object.entries(CORES).forEach(([chave, c]) => {
-  const b = document.createElement("button");
-  b.dataset.cor = chave; b.title = c.nome; b.setAttribute("aria-label", c.nome);
-  b.style.background = c.botao;
-  b.addEventListener("click", () => aplicarCorAba(chave));
-  caixaAbas.appendChild(b);
-});
-try { aplicarCorAba(localStorage.getItem("jogos:cor-aba") || ""); } catch (e) {}
-function aplicarDegrade(valor) {
-  const v = Math.max(0, Math.min(100, Number(valor) || 0));
+function misturar(hex, outro, pct) {
+  return "color-mix(in srgb," + hex + " " + pct + "%," + outro + ")";
+}
+function aplicarArea(area) {
+  const cfg = lerArea(area);
   const raiz = document.documentElement.style;
-  raiz.setProperty("--degrade-claro", (100 - v * 0.36) + "%");
-  raiz.setProperty("--degrade-escuro", (100 - v * 0.8) + "%");
-  document.getElementById("degrade").value = v;
-  document.getElementById("degradeValor").textContent = v + "%";
-  try { localStorage.setItem("jogos:degrade", String(v)); } catch (e) {}
+  const c1 = CORES[cfg.cor1];
+  if (!c1) {
+    raiz.removeProperty(AREAS[area].variavel);
+    if (area === "aba") raiz.removeProperty("--aba-texto");
+  } else {
+    const c2 = CORES[cfg.cor2] || c1;
+    const v = Math.max(0, Math.min(100, Number(cfg.intensidade) || 0));
+    let fundo;
+    if (cfg.modo === "solido" || v === 0) {
+      fundo = c1.header;
+    } else if (cfg.cor2 && cfg.cor2 !== cfg.cor1) {
+      const alcance = 50 + v / 2;
+      fundo = "linear-gradient(160deg," + c1.header + " " + (100 - alcance) + "%," + c2.header + " " + alcance + "%)";
+    } else {
+      fundo = "linear-gradient(160deg," + misturar(c1.header, "#ffffff", 100 - v * 0.36) + "," +
+        c1.header + " 45%," + misturar(c1.header, "#000000", 100 - v * 0.8) + ")";
+    }
+    raiz.setProperty(AREAS[area].variavel, fundo);
+    if (area === "aba") raiz.setProperty("--aba-texto", "#ffffff");
+    if (area === "cabecalho") {
+      raiz.setProperty("--header", c1.header);
+      raiz.setProperty("--accent", c1.accent);
+      raiz.setProperty("--accent-dark", c1.dark);
+      raiz.setProperty("--botao", c1.botao);
+      const meta = document.getElementById("metaTema");
+      if (meta) meta.setAttribute("content", c1.header);
+    }
+  }
+  try { localStorage.setItem("jogos:area-" + area, JSON.stringify(cfg)); } catch (e) {}
+  return cfg;
 }
-document.getElementById("degrade").addEventListener("input", e => aplicarDegrade(e.target.value));
-try { aplicarDegrade(localStorage.getItem("jogos:degrade") ?? 50); } catch (e) { aplicarDegrade(50); }
+function montarPersonalizacao() {
+  const caixa = document.getElementById("personalizacao");
+  caixa.innerHTML = "";
+  Object.keys(AREAS).forEach(area => {
+    const cfg = aplicarArea(area);
+    const bloco = document.createElement("div");
+    bloco.style.marginTop = "20px";
+    const titulo = document.createElement("p");
+    titulo.className = "hint";
+    titulo.innerHTML = "<b>" + AREAS[area].titulo + ":</b>";
+    bloco.appendChild(titulo);
+    const modos = document.createElement("div");
+    modos.className = "linha-botoes";
+    [["solido", "Cor sólida"], ["degrade", "Degradê"]].forEach(([modo, rotulo]) => {
+      const b = document.createElement("button");
+      b.className = "botao" + (cfg.modo === modo ? "" : " secundario");
+      b.textContent = rotulo;
+      b.addEventListener("click", () => {
+        const atual = lerArea(area); atual.modo = modo;
+        localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+        montarPersonalizacao();
+      });
+      modos.appendChild(b);
+    });
+    bloco.appendChild(modos);
+    const rotulos = cfg.modo === "degrade"
+      ? [["cor1", "Primeira cor:"], ["cor2", "Segunda cor (para onde o degradê vai):"]]
+      : [["cor1", "Cor:"]];
+    rotulos.forEach(([campo, rotulo]) => {
+      const p = document.createElement("p");
+      p.className = "hint"; p.style.marginTop = "12px"; p.textContent = rotulo;
+      bloco.appendChild(p);
+      const lista = document.createElement("div");
+      lista.className = "cores";
+      if (area === "aba" && campo === "cor1") {
+        const b = document.createElement("button");
+        b.title = "Padrão"; b.setAttribute("aria-label", "Padrão");
+        b.style.background = "linear-gradient(135deg,#3a4356 50%,#171c26 50%)";
+        if (!cfg.cor1) b.className = "ativa";
+        b.addEventListener("click", () => {
+          const atual = lerArea(area); atual.cor1 = ""; atual.cor2 = "";
+          localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+          montarPersonalizacao();
+        });
+        lista.appendChild(b);
+      }
+      Object.entries(CORES).forEach(([chave, c]) => {
+        const b = document.createElement("button");
+        b.title = c.nome; b.setAttribute("aria-label", c.nome);
+        b.style.background = c.botao;
+        if (cfg[campo] === chave) b.className = "ativa";
+        b.addEventListener("click", () => {
+          const atual = lerArea(area); atual[campo] = chave;
+          if (campo === "cor1" && atual.modo === "solido") atual.cor2 = chave;
+          localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+          montarPersonalizacao();
+        });
+        lista.appendChild(b);
+      });
+      bloco.appendChild(lista);
+    });
+    if (cfg.modo === "degrade") {
+      const p = document.createElement("p");
+      p.className = "hint"; p.style.marginTop = "12px";
+      p.innerHTML = "Intensidade do degradê: <b>" + cfg.intensidade + "%</b>";
+      bloco.appendChild(p);
+      const faixa = document.createElement("input");
+      faixa.type = "range"; faixa.min = "0"; faixa.max = "100"; faixa.value = cfg.intensidade;
+      faixa.style.width = "100%";
+      faixa.setAttribute("aria-label", "Intensidade do degradê");
+      faixa.addEventListener("input", () => {
+        const atual = lerArea(area); atual.intensidade = Number(faixa.value);
+        localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+        aplicarArea(area);
+        p.innerHTML = "Intensidade do degradê: <b>" + faixa.value + "%</b>";
+      });
+      bloco.appendChild(faixa);
+    }
+    caixa.appendChild(bloco);
+  });
+}
+montarPersonalizacao();
 function aplicarFoto(dados) {
   if (dados) {
     document.documentElement.style.setProperty("--foto-fundo", "url(" + dados + ")");
