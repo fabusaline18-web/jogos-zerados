@@ -184,6 +184,7 @@ header{position:sticky}
       <button class="botao secundario" id="btnTirarFoto">Tirar foto de fundo</button>
     </div>
     <div class="linha-botoes" style="margin-top:18px">
+      <button class="botao" id="btnImagem">Compartilhar imagem do ano</button>
       <button class="botao secundario" id="btnNovidades">O que há de novo</button>
       <button class="botao perigo" id="btnApagarTudo">Apagar minha lista</button>
     </div>
@@ -241,7 +242,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.12.1";
+const VERSAO = "1.13.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -544,6 +545,67 @@ document.getElementById("arquivoRestaurar").addEventListener("change", async ev 
   document.getElementById("codigoRestaurar").value = (await arquivo.text()).trim();
   document.getElementById("btnRestaurar").click();
   ev.target.value = "";
+});
+document.getElementById("btnImagem").addEventListener("click", async () => {
+  const ano = String(new Date().getFullYear());
+  const doAno = jogos.filter(j => !j.antes && j.data && j.data.startsWith(ano))
+    .sort((a, b) => a.data.localeCompare(b.data));
+  const miticas = doAno.filter(j => j.mitica).length;
+  const platinas = doAno.filter(j => j.platina).length;
+  const W = 1080, linha = 54;
+  const cabecalho = 430, rodape = 120;
+  const H = Math.max(1350, cabecalho + doAno.length * linha + rodape);
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#5b1727"); grad.addColorStop(1, "#14161c");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 84px Georgia, serif";
+  ctx.fillText("Jogos Zerados", W / 2, 140);
+  ctx.font = "52px Georgia, serif";
+  ctx.fillStyle = "#ffd9e8";
+  ctx.fillText(ano, W / 2, 215);
+  ctx.font = "bold 64px system-ui, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(doAno.length + " jogos zerados", W / 2, 315);
+  ctx.font = "40px system-ui, sans-serif";
+  ctx.fillStyle = "#ffb3d1";
+  let resumo = "★ " + miticas + " Conquistas Míticas";
+  if (platinas) resumo += "   🏆 " + platinas + " Platinas";
+  ctx.fillText(resumo, W / 2, 380);
+  ctx.textAlign = "left";
+  let y = cabecalho + 40;
+  doAno.forEach((j, i) => {
+    ctx.font = "38px system-ui, sans-serif";
+    ctx.fillStyle = "#9aa4b2";
+    ctx.fillText(String(i + 1).padStart(2, "0"), 90, y);
+    ctx.fillStyle = "#ffffff";
+    let nome = j.nome;
+    while (ctx.measureText(nome).width > 740 && nome.length > 4) nome = nome.slice(0, -2);
+    if (nome !== j.nome) nome = nome.trim() + "…";
+    ctx.fillText(nome, 180, y);
+    if (j.mitica) { ctx.fillStyle = "#f43f8e"; ctx.fillText("★", 950, y); }
+    if (j.platina) { ctx.fillStyle = "#cfe6ff"; ctx.fillText("🏆", 1000, y); }
+    y += linha;
+  });
+  ctx.textAlign = "center";
+  ctx.font = "34px system-ui, sans-serif";
+  ctx.fillStyle = "#8b95a5";
+  ctx.fillText("fabusaline18-web.github.io/jogos-zerados", W / 2, H - 50);
+  canvas.toBlob(async blob => {
+    const arquivo = new File([blob], "jogos-zerados-" + ano + ".png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      try { await navigator.share({ files: [arquivo], title: "Meus jogos zerados de " + ano }); return; } catch (e) {}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = arquivo.name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }, "image/png");
 });
 document.getElementById("btnCopiar").addEventListener("click", async () => {
   const campo = document.getElementById("codigoGuardar");
