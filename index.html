@@ -57,7 +57,7 @@ details.ano{background:var(--surface);border:1px solid var(--border);border-radi
   margin-bottom:12px;overflow:hidden}
 details.ano>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:18px;font-weight:700;
   display:flex;justify-content:space-between;gap:10px;align-items:center;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--aba,var(--surface)) 82%,#ffffff),var(--aba,var(--surface)) 45%,color-mix(in srgb,var(--aba,var(--surface)) 60%,#000000));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--aba,var(--surface)) var(--degrade-claro,82%),#ffffff),var(--aba,var(--surface)) 45%,color-mix(in srgb,var(--aba,var(--surface)) var(--degrade-escuro,60%),#000000));
   color:var(--aba-texto,var(--text))}
 details.ano>summary .resumo{color:var(--aba-texto,var(--muted));opacity:.85}
 details.ano>summary::-webkit-details-marker{display:none}
@@ -175,6 +175,8 @@ header{position:sticky}
     <div class="cores" id="cores"></div>
     <p class="hint" style="margin-top:18px"><b>Cor das abas dos anos:</b> só a barrinha do ano muda; dentro continua como está.</p>
     <div class="cores" id="coresAbas"></div>
+    <p class="hint" style="margin-top:18px"><b>Intensidade do degradê:</b> <span id="degradeValor">50%</span></p>
+    <input type="range" id="degrade" min="0" max="100" value="50" style="width:100%" aria-label="Intensidade do degradê">
     <p class="hint" style="margin-top:18px"><b>Foto de fundo:</b> escolha uma foto do aparelho (vale baixar uma do Pinterest antes e escolher aqui). Ela fica só neste aparelho.</p>
     <div class="linha-botoes">
       <label class="botao secundario" style="cursor:pointer">Escolher foto<input type="file" id="fotoFundo" accept="image/*" hidden></label>
@@ -238,7 +240,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.5.0";
+const VERSAO = "1.6.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -579,7 +581,18 @@ const CORES = {
   carvao:   { nome: "Preto carvão",     header: "#25242a", accent: "#b9b4c7", dark: "#17161b", botao: "#45424f" },
   azulcinza:{ nome: "Azul acinzentado", header: "#4a5a6b", accent: "#b9c9d9", dark: "#2e3a47", botao: "#788a9b" },
   malva:    { nome: "Malva",            header: "#7a5f76", accent: "#e6d2e3", dark: "#4c3a49", botao: "#b49aae" },
-  conhaque: { nome: "Marrom conhaque",  header: "#6b4a35", accent: "#e3c3a8", dark: "#43301f", botao: "#a17c5d" }
+  conhaque: { nome: "Marrom conhaque",  header: "#6b4a35", accent: "#e3c3a8", dark: "#43301f", botao: "#a17c5d" },
+  escarlate:{ nome: "Vermelho escarlate", header: "#8f1d22", accent: "#ffb3ab", dark: "#571114", botao: "#d92b2b" },
+  bordo:    { nome: "Bordô",            header: "#5c1220", accent: "#e8a7b3", dark: "#380a13", botao: "#8a1f33" },
+  coral:    { nome: "Coral",            header: "#9c3d2e", accent: "#ffc4b2", dark: "#5f251b", botao: "#e0654a" },
+  dourado:  { nome: "Dourado",          header: "#7a5a10", accent: "#ffe08a", dark: "#4a370a", botao: "#c99612" },
+  menta:    { nome: "Verde menta",      header: "#14665a", accent: "#9fe8d8", dark: "#0b3d36", botao: "#1f9d8a" },
+  turquesa: { nome: "Turquesa",         header: "#0f5e73", accent: "#9fe3f2", dark: "#093a47", botao: "#1899b8" },
+  ceu:      { nome: "Azul céu",         header: "#2a5d8f", accent: "#b3d9ff", dark: "#183857", botao: "#3d8bd6" },
+  marinho:  { nome: "Azul marinho",     header: "#16294d", accent: "#a3bde8", dark: "#0d1830", botao: "#2a4a82" },
+  lavanda:  { nome: "Lavanda",          header: "#5a4a8a", accent: "#d9ccff", dark: "#372d57", botao: "#8471c4" },
+  magenta:  { nome: "Magenta",          header: "#7d1458", accent: "#ffb3e2", dark: "#4d0c37", botao: "#c2188a" },
+  grafite:  { nome: "Grafite",          header: "#33383f", accent: "#c3cad4", dark: "#1e2126", botao: "#565e69" }
 };
 function aplicarCor(chave) {
   const c = CORES[chave] || CORES.verde;
@@ -631,6 +644,17 @@ Object.entries(CORES).forEach(([chave, c]) => {
   caixaAbas.appendChild(b);
 });
 try { aplicarCorAba(localStorage.getItem("jogos:cor-aba") || ""); } catch (e) {}
+function aplicarDegrade(valor) {
+  const v = Math.max(0, Math.min(100, Number(valor) || 0));
+  const raiz = document.documentElement.style;
+  raiz.setProperty("--degrade-claro", (100 - v * 0.36) + "%");
+  raiz.setProperty("--degrade-escuro", (100 - v * 0.8) + "%");
+  document.getElementById("degrade").value = v;
+  document.getElementById("degradeValor").textContent = v + "%";
+  try { localStorage.setItem("jogos:degrade", String(v)); } catch (e) {}
+}
+document.getElementById("degrade").addEventListener("input", e => aplicarDegrade(e.target.value));
+try { aplicarDegrade(localStorage.getItem("jogos:degrade") ?? 50); } catch (e) { aplicarDegrade(50); }
 function aplicarFoto(dados) {
   if (dados) {
     document.documentElement.style.setProperty("--foto-fundo", "url(" + dados + ")");
