@@ -241,7 +241,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.12.0";
+const VERSAO = "1.12.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -661,7 +661,13 @@ function aplicarArea(area) {
   const raiz = document.documentElement.style;
   const resolver = chave => !chave ? null :
     (chave.startsWith("#") ? { header: chave, accent: "#ffffff", dark: chave, botao: chave } : CORES[chave]);
-  const c1 = resolver(cfg.cor1);
+  let c1 = resolver(cfg.cor1);
+  if (!c1 && cfg.modo === "degrade" && cfg.cor2) {
+    const escuro = document.documentElement.dataset.theme === "dark" ||
+      (document.documentElement.dataset.theme !== "light" &&
+       matchMedia("(prefers-color-scheme: dark)").matches);
+    c1 = { header: escuro ? "#1d2129" : "#ffffff", accent: "#ffffff", dark: "#1d2129", botao: "#2ea043" };
+  }
   if (!c1) {
     const op = Math.max(0, Math.min(100, Number(cfg.opacidade ?? 100)));
     raiz.setProperty(AREAS[area].variavel,
