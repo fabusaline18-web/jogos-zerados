@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   padding-bottom:96px}
 header{position:sticky;top:0;z-index:20;color:#fff;
-  background:linear-gradient(135deg,var(--header),#0b2e16 130%);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--header) 82%,#ffffff),var(--header) 45%,color-mix(in srgb,var(--header) 55%,#000000));
   padding:calc(18px + env(safe-area-inset-top)) 16px 16px;box-shadow:var(--shadow)}
 header h1{margin:0;font-size:31px;font-weight:700;font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px;
   display:flex;align-items:center;gap:12px;padding-right:52px}
@@ -231,7 +231,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.1";
+const VERSAO = "1.4.2";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
