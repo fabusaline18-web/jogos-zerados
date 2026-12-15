@@ -242,7 +242,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.13.1";
+const VERSAO = "1.13.2";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -575,8 +575,13 @@ document.getElementById("btnImagem").addEventListener("click", async () => {
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
+  const cfgCab = lerArea("cabecalho");
+  const resolverImg = chave => !chave ? null :
+    (chave.startsWith("#") ? chave : (CORES[chave] || {}).header);
+  const corImg1 = resolverImg(cfgCab.cor1) || "#14532d";
+  const corImg2 = resolverImg(cfgCab.cor2) || corImg1;
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, "#5b1727"); grad.addColorStop(1, "#14161c");
+  grad.addColorStop(0, corImg1); grad.addColorStop(1, misturar(corImg2, "#000000", 35));
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
