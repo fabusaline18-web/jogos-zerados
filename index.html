@@ -194,7 +194,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
 
 <script>
 "use strict";
-const VERSAO = "1.0.0";
+const VERSAO = "1.0.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -348,10 +348,12 @@ async function lerCodigo(codigo) {
   }
   const dados = JSON.parse(new TextDecoder().decode(jsonBytes));
   if (!Array.isArray(dados)) throw new Error("código inválido");
-  return dados.filter(a => Array.isArray(a) && a[0]).map(a => ({
+  const lista = dados.filter(a => Array.isArray(a) && a[0]).map(a => ({
     id: novoId(), n: String(a[0]), m: !!a[1],
     d: String(a[2] || ""), o: String(a[3] || ""), antes: !!a[4]
   }));
+  if (!lista.length) throw new Error("código inválido");
+  return lista;
 }
 async function atualizarCodigo() {
   try {

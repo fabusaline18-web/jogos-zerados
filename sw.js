@@ -1,6 +1,6 @@
 // Service worker do Jogos Zerados.
 // Guarda os arquivos do aplicativo no aparelho para ele abrir sem internet.
-const CACHE = "jogos-zerados-v1";
+const CACHE = "jogos-zerados-v2";
 const ARQUIVOS = [
   "./",
   "./index.html",
