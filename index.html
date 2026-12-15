@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.7.1";
+const VERSAO = "1.8.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -625,12 +625,14 @@ function misturar(hex, outro, pct) {
 function aplicarArea(area) {
   const cfg = lerArea(area);
   const raiz = document.documentElement.style;
-  const c1 = CORES[cfg.cor1];
+  const resolver = chave => !chave ? null :
+    (chave.startsWith("#") ? { header: chave, accent: "#ffffff", dark: chave, botao: chave } : CORES[chave]);
+  const c1 = resolver(cfg.cor1);
   if (!c1) {
     raiz.removeProperty(AREAS[area].variavel);
     if (area === "aba") raiz.removeProperty("--aba-texto");
   } else {
-    const c2 = CORES[cfg.cor2] || c1;
+    const c2 = resolver(cfg.cor2) || c1;
     const v = Math.max(0, Math.min(100, Number(cfg.intensidade) || 0));
     let fundo;
     if (cfg.modo === "solido" || v === 0) {
@@ -716,6 +718,50 @@ function montarPersonalizacao() {
         lista.appendChild(b);
       });
       bloco.appendChild(lista);
+      const linha = document.createElement("div");
+      linha.className = "linha-botoes";
+      linha.style.alignItems = "center";
+      const seletor = document.createElement("input");
+      seletor.type = "color";
+      seletor.value = (cfg[campo] && cfg[campo].startsWith("#")) ? cfg[campo] : "#5b1727";
+      seletor.style.width = "52px"; seletor.style.height = "38px";
+      seletor.style.border = "none"; seletor.style.background = "none"; seletor.style.cursor = "pointer";
+      seletor.setAttribute("aria-label", "Escolher cor personalizada");
+      const codigo = document.createElement("input");
+      codigo.type = "text"; codigo.placeholder = "#5B1727"; codigo.maxLength = 7;
+      codigo.value = (cfg[campo] && cfg[campo].startsWith("#")) ? cfg[campo].toUpperCase() : "";
+      codigo.style.width = "110px"; codigo.style.padding = "9px";
+      codigo.style.borderRadius = "10px"; codigo.style.border = "1px solid var(--border)";
+      codigo.style.background = "var(--surface2)"; codigo.style.color = "var(--text)";
+      codigo.style.fontSize = "15px"; codigo.style.textTransform = "uppercase";
+      const aplicarPersonalizada = valor => {
+        if (!/^#[0-9a-fA-F]{6}$/.test(valor)) return;
+        const atual = lerArea(area); atual[campo] = valor.toLowerCase();
+        localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+        aplicarArea(area);
+      };
+      seletor.addEventListener("input", () => {
+        codigo.value = seletor.value.toUpperCase();
+        aplicarPersonalizada(seletor.value);
+      });
+      seletor.addEventListener("change", montarPersonalizacao);
+      codigo.addEventListener("change", () => {
+        let valor = codigo.value.trim();
+        if (valor && !valor.startsWith("#")) valor = "#" + valor;
+        if (/^#[0-9a-fA-F]{6}$/.test(valor)) {
+          aplicarPersonalizada(valor);
+          montarPersonalizacao();
+        } else if (valor) {
+          alert("Código de cor inválido. Usa o formato #5B1727. 🎨");
+        }
+      });
+      const rotuloCustom = document.createElement("span");
+      rotuloCustom.className = "hint";
+      rotuloCustom.textContent = "ou cor personalizada:";
+      linha.appendChild(rotuloCustom);
+      linha.appendChild(seletor);
+      linha.appendChild(codigo);
+      bloco.appendChild(linha);
     });
     if (cfg.modo === "degrade") {
       const p = document.createElement("p");
