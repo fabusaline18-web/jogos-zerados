@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.9.0";
+const VERSAO = "1.10.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -634,18 +634,21 @@ function aplicarArea(area) {
   } else {
     const c2 = resolver(cfg.cor2) || c1;
     const v = Math.max(0, Math.min(100, Number(cfg.intensidade) || 0));
+    const opacidade = Math.max(0, Math.min(100, Number(cfg.opacidade ?? 100)));
+    const comOpacidade = hex => opacidade >= 100 ? hex :
+      "color-mix(in srgb," + hex + " " + opacidade + "%,transparent)";
     let fundo;
     if (cfg.modo === "solido" || v === 0) {
-      fundo = c1.header;
+      fundo = comOpacidade(c1.header);
     } else if (cfg.cor2 && cfg.cor2 !== cfg.cor1) {
       const mistura = Math.max(0, Math.min(100, Number(cfg.mistura ?? 50)));
       const centro = 100 - v;
       const inicio = Math.max(0, centro - mistura / 2);
       const fim = Math.min(100, centro + mistura / 2);
-      fundo = "linear-gradient(135deg," + c1.header + " " + inicio + "%," + c2.header + " " + fim + "%)";
+      fundo = "linear-gradient(135deg," + comOpacidade(c1.header) + " " + inicio + "%," + comOpacidade(c2.header) + " " + fim + "%)";
     } else {
-      fundo = "linear-gradient(160deg," + misturar(c1.header, "#ffffff", 100 - v * 0.36) + "," +
-        c1.header + " 45%," + misturar(c1.header, "#000000", 100 - v * 0.8) + ")";
+      fundo = "linear-gradient(160deg," + comOpacidade(misturar(c1.header, "#ffffff", 100 - v * 0.36)) + "," +
+        comOpacidade(c1.header) + " 45%," + comOpacidade(misturar(c1.header, "#000000", 100 - v * 0.8)) + ")";
     }
     raiz.setProperty(AREAS[area].variavel, fundo);
     if (area === "aba") raiz.setProperty("--aba-texto", "#ffffff");
@@ -766,6 +769,21 @@ function montarPersonalizacao() {
       linha.appendChild(codigo);
       bloco.appendChild(linha);
     });
+    const pOp = document.createElement("p");
+    pOp.className = "hint"; pOp.style.marginTop = "12px";
+    pOp.innerHTML = "Opacidade (100% esconde a foto de fundo): <b>" + (cfg.opacidade ?? 100) + "%</b>";
+    bloco.appendChild(pOp);
+    const faixaOp = document.createElement("input");
+    faixaOp.type = "range"; faixaOp.min = "0"; faixaOp.max = "100"; faixaOp.value = cfg.opacidade ?? 100;
+    faixaOp.style.width = "100%";
+    faixaOp.setAttribute("aria-label", "Opacidade");
+    faixaOp.addEventListener("input", () => {
+      const atual = lerArea(area); atual.opacidade = Number(faixaOp.value);
+      localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+      aplicarArea(area);
+      pOp.innerHTML = "Opacidade (100% esconde a foto de fundo): <b>" + faixaOp.value + "%</b>";
+    });
+    bloco.appendChild(faixaOp);
     if (cfg.modo === "degrade") {
       const p = document.createElement("p");
       p.className = "hint"; p.style.marginTop = "12px";
