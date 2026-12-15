@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.8.3";
+const VERSAO = "1.9.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -638,7 +638,11 @@ function aplicarArea(area) {
     if (cfg.modo === "solido" || v === 0) {
       fundo = c1.header;
     } else if (cfg.cor2 && cfg.cor2 !== cfg.cor1) {
-      fundo = "linear-gradient(135deg," + c1.header + " " + (100 - v) + "%," + c2.header + " 100%)";
+      const mistura = Math.max(0, Math.min(100, Number(cfg.mistura ?? 50)));
+      const centro = 100 - v;
+      const inicio = Math.max(0, centro - mistura / 2);
+      const fim = Math.min(100, centro + mistura / 2);
+      fundo = "linear-gradient(135deg," + c1.header + " " + inicio + "%," + c2.header + " " + fim + "%)";
     } else {
       fundo = "linear-gradient(160deg," + misturar(c1.header, "#ffffff", 100 - v * 0.36) + "," +
         c1.header + " 45%," + misturar(c1.header, "#000000", 100 - v * 0.8) + ")";
@@ -778,6 +782,21 @@ function montarPersonalizacao() {
         p.innerHTML = "Força da segunda cor: <b>" + faixa.value + "%</b>";
       });
       bloco.appendChild(faixa);
+      const p2 = document.createElement("p");
+      p2.className = "hint"; p2.style.marginTop = "12px";
+      p2.innerHTML = "Suavidade da mistura: <b>" + (cfg.mistura ?? 50) + "%</b>";
+      bloco.appendChild(p2);
+      const faixa2 = document.createElement("input");
+      faixa2.type = "range"; faixa2.min = "0"; faixa2.max = "100"; faixa2.value = cfg.mistura ?? 50;
+      faixa2.style.width = "100%";
+      faixa2.setAttribute("aria-label", "Suavidade da mistura");
+      faixa2.addEventListener("input", () => {
+        const atual = lerArea(area); atual.mistura = Number(faixa2.value);
+        localStorage.setItem("jogos:area-" + area, JSON.stringify(atual));
+        aplicarArea(area);
+        p2.innerHTML = "Suavidade da mistura: <b>" + faixa2.value + "%</b>";
+      });
+      bloco.appendChild(faixa2);
     }
     caixa.appendChild(bloco);
   });
