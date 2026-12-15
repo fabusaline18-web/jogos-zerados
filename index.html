@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jogos Zerados</title>
 <meta name="description" content="Sua lista de jogos zerados, com datas, observações e Conquistas Míticas. Salvo só no seu aparelho.">
-<meta name="theme-color" content="#123d1f">
+<meta name="theme-color" id="metaTema" content="#10131a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="launchericon-192x192.png">
 <script>
@@ -231,7 +231,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.0";
+const VERSAO = "1.4.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -580,6 +580,8 @@ function aplicarCor(chave) {
   raiz.setProperty("--accent", c.accent);
   raiz.setProperty("--accent-dark", c.dark);
   raiz.setProperty("--botao", c.botao);
+  const meta = document.getElementById("metaTema");
+  if (meta) meta.setAttribute("content", c.header);
   document.querySelectorAll("#cores button").forEach(b =>
     b.classList.toggle("ativa", b.dataset.cor === chave));
   try { localStorage.setItem("jogos:cor", chave); } catch (e) {}
