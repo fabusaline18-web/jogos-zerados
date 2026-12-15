@@ -250,7 +250,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.2";
+const VERSAO = "1.14.3";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -468,6 +468,7 @@ function abrirFormulario(id) {
   document.getElementById("campoObs").value = j ? (j.o || "") : "";
   document.getElementById("campoMitica").checked = j ? !!j.m : false;
   document.getElementById("campoAndamento").checked = j ? !!j.e : false;
+  atualizarCamposAndamento();
   document.getElementById("campoPlatina").checked = j ? !!j.p : false;
   document.getElementById("btnExcluirJogo").style.display = j ? "" : "none";
   document.getElementById("dlgJogo").showModal();
@@ -696,6 +697,15 @@ document.getElementById("btnCancelarAjustes").addEventListener("click", () => {
   }
   document.getElementById("painelAjustes").close();
 });
+function atualizarCamposAndamento() {
+  const andamento = document.getElementById("campoAndamento").checked;
+  const dlg = document.getElementById("dlgJogo");
+  dlg.querySelector('label[for="campoData"]').style.display = andamento ? "none" : "";
+  document.getElementById("campoData").style.display = andamento ? "none" : "";
+  document.getElementById("campoMitica").closest("label").style.display = andamento ? "none" : "";
+  document.getElementById("campoPlatina").closest("label").style.display = andamento ? "none" : "";
+}
+document.getElementById("campoAndamento").addEventListener("change", atualizarCamposAndamento);
 document.getElementById("btnCopiar").addEventListener("click", async () => {
   const campo = document.getElementById("codigoGuardar");
   campo.select();
