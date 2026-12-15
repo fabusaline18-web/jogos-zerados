@@ -250,7 +250,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.3";
+const VERSAO = "1.14.4";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -365,7 +365,7 @@ function renderizar() {
           '<div class="nome">' + esc(j.n) +
             (j.m ? '<span class="selo"><svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="miticaEstrela" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fc0"/><stop offset="55%" stop-color="#f43f8e"/><stop offset="100%" stop-color="#c9185f"/></linearGradient></defs><polygon points="24,3 29,16.5 43.5,14.5 34,24 43.5,33.5 29,31.5 24,45 19,31.5 4.5,33.5 14,24 4.5,14.5 19,16.5" fill="url(#miticaEstrela)"/><polygon points="24,14 31,24 24,34 17,24" fill="#ffe3f0"/><polygon points="24,14 31,24 24,24" fill="#fff5fa"/><polygon points="24,34 17,24 24,24" fill="#ffc7de"/></svg> Mítica</span>' : "") +
             (j.p ? '<span class="selo"><svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="miticaEstrela" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fc0"/><stop offset="55%" stop-color="#f43f8e"/><stop offset="100%" stop-color="#c9185f"/></linearGradient></defs><polygon points="24,3 29,16.5 43.5,14.5 34,24 43.5,33.5 29,31.5 24,45 19,31.5 4.5,33.5 14,24 4.5,14.5 19,16.5" fill="url(#miticaEstrela)"/><polygon points="24,14 31,24 24,34 17,24" fill="#ffe3f0"/><polygon points="24,14 31,24 24,24" fill="#fff5fa"/><polygon points="24,34 17,24 24,24" fill="#ffc7de"/></svg> Platina</span>' : "") + "</div>" +
-          (j.d ? '<div class="data">' + (j.antes ? "Última conquista: " : "") + dataBR(j.d) + "</div>" : "") +
+          (j.d && !j.e ? '<div class="data">' + (j.antes ? "Última conquista: " : "") + dataBR(j.d) + "</div>" : "") +
           (j.o ? '<div class="obs">' + esc(j.o) + "</div>" : "") +
         "</div>" +
         '<div class="acoes">' +
