@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.10.0";
+const VERSAO = "1.10.1";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -620,7 +620,10 @@ function lerArea(area) {
   return { modo: "degrade", cor1: antigaAba, cor2: antigaAba, intensidade: 50 };
 }
 function misturar(hex, outro, pct) {
-  return "color-mix(in srgb," + hex + " " + pct + "%," + outro + ")";
+  const a = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const b = [1, 3, 5].map(i => parseInt(outro.slice(i, i + 2), 16));
+  const m = a.map((v, i) => Math.round(v * pct / 100 + b[i] * (100 - pct) / 100));
+  return "#" + m.map(v => v.toString(16).padStart(2, "0")).join("");
 }
 function aplicarArea(area) {
   const cfg = lerArea(area);
