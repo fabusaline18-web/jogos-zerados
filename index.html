@@ -67,7 +67,7 @@ html[data-theme="light"] .selo{color:#fff8e1}
 .vazio{text-align:center;color:var(--muted);padding:48px 20px;font-size:16px;line-height:1.5}
 #btnNovo{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
-  background:#2ea043;color:#fff;border:none;border-radius:999px;
+  background:var(--botao,#2ea043);color:#fff;border:none;border-radius:999px;
   font-size:18px;font-weight:700;padding:15px 30px;box-shadow:var(--shadow);cursor:pointer}
 #btnNovo:active{transform:translateX(-50%) scale(.97)}
 .painel{background:var(--surface);border:1px solid var(--border);border-radius:14px;
@@ -79,7 +79,7 @@ html[data-theme="light"] .selo{color:#fff8e1}
 .painel select{padding:9px;border-radius:10px;border:1px solid var(--border);
   background:var(--surface2);color:var(--text);font-size:15px}
 .linha-botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.botao{background:#2ea043;color:#fff;border:none;border-radius:10px;padding:11px 18px;
+.botao{background:var(--botao,#2ea043);color:#fff;border:none;border-radius:10px;padding:11px 18px;
   font-size:15px;font-weight:700;cursor:pointer}
 .botao.secundario{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 .botao.perigo{background:transparent;color:var(--danger);border:1px solid var(--danger)}
@@ -95,7 +95,7 @@ dialog input[type=text],dialog input[type=date],dialog textarea{width:100%;paddi
 dialog textarea{min-height:76px}
 dialog label.mitica-check{display:flex;gap:10px;align-items:center;margin:16px 0 4px;
   font-size:16px;cursor:pointer}
-dialog label.mitica-check input{width:22px;height:22px;accent-color:#2ea043}
+dialog label.mitica-check input{width:22px;height:22px;accent-color:var(--botao,#2ea043)}
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
   bottom:calc(86px + env(safe-area-inset-bottom));z-index:40;background:#222a38;color:#fff;
   border-radius:12px;padding:12px 16px;display:none;gap:14px;align-items:center;
@@ -105,6 +105,15 @@ dialog label.mitica-check input{width:22px;height:22px;accent-color:#2ea043}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
 .icone-mitica{width:1.25em;height:1.25em;vertical-align:-0.28em}
 .icone-xbox{width:1.15em;height:1.15em;vertical-align:-0.2em}
+
+body.com-foto{background:transparent}
+body.com-foto::before{content:"";position:fixed;inset:0;z-index:-1;
+  background-image:var(--foto-fundo);background-size:cover;background-position:center}
+body.com-foto::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(8,10,14,.62)}
+html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
+.cores{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cores button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.cores button.ativa{border-color:var(--text)}
 </style>
 </head>
 <body>
@@ -143,6 +152,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
       <option value="light">Claro</option>
       <option value="dark">Escuro</option>
     </select>
+    <p class="hint" style="margin-top:18px"><b>Cor do aplicativo:</b></p>
+    <div class="cores" id="cores"></div>
+    <p class="hint" style="margin-top:18px"><b>Foto de fundo:</b> escolha uma foto do aparelho (vale baixar uma do Pinterest antes e escolher aqui). Ela fica só neste aparelho.</p>
+    <div class="linha-botoes">
+      <label class="botao secundario" style="cursor:pointer">Escolher foto<input type="file" id="fotoFundo" accept="image/*" hidden></label>
+      <button class="botao secundario" id="btnTirarFoto">Tirar foto de fundo</button>
+    </div>
     <div class="linha-botoes" style="margin-top:18px">
       <button class="botao secundario" id="btnNovidades">O que há de novo</button>
       <button class="botao perigo" id="btnApagarTudo">Apagar minha lista</button>
@@ -196,7 +212,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
 
 <script>
 "use strict";
-const VERSAO = "1.0.3";
+const VERSAO = "1.1.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -509,6 +525,66 @@ document.getElementById("btnApagarTudo").addEventListener("click", () => {
       salvar(); renderizar();
       mostrarToast("Lista apagada.", () => { jogos = antigos; salvar(); renderizar(); });
     });
+});
+// ---------- Personalização: cor e foto de fundo ----------
+const CORES = {
+  verde:    { nome: "Verde Xbox", header: "#123d1f", accent: "#7ce787", dark: "#123d1f", botao: "#2ea043" },
+  rosa:     { nome: "Rosa",       header: "#8e2453", accent: "#ff9ec4", dark: "#4a1230", botao: "#d6337a" },
+  vermelho: { nome: "Vermelho",   header: "#7a1616", accent: "#ff9d8a", dark: "#451010", botao: "#c92a2a" },
+  azul:     { nome: "Azul",       header: "#14406e", accent: "#8ac6ff", dark: "#102a47", botao: "#1971c2" },
+  roxo:     { nome: "Roxo",       header: "#45247a", accent: "#c4a3ff", dark: "#2a1747", botao: "#7048c9" },
+  laranja:  { nome: "Laranja",    header: "#8a4a10", accent: "#ffc078", dark: "#472a0d", botao: "#e07b1f" }
+};
+function aplicarCor(chave) {
+  const c = CORES[chave] || CORES.verde;
+  const raiz = document.documentElement.style;
+  raiz.setProperty("--header", c.header);
+  raiz.setProperty("--accent", c.accent);
+  raiz.setProperty("--accent-dark", c.dark);
+  raiz.setProperty("--botao", c.botao);
+  document.querySelectorAll("#cores button").forEach(b =>
+    b.classList.toggle("ativa", b.dataset.cor === chave));
+  try { localStorage.setItem("jogos:cor", chave); } catch (e) {}
+}
+const caixaCores = document.getElementById("cores");
+Object.entries(CORES).forEach(([chave, c]) => {
+  const b = document.createElement("button");
+  b.dataset.cor = chave; b.title = c.nome; b.setAttribute("aria-label", c.nome);
+  b.style.background = c.botao;
+  b.addEventListener("click", () => aplicarCor(chave));
+  caixaCores.appendChild(b);
+});
+try { aplicarCor(localStorage.getItem("jogos:cor") || "verde"); } catch (e) { aplicarCor("verde"); }
+function aplicarFoto(dados) {
+  if (dados) {
+    document.documentElement.style.setProperty("--foto-fundo", "url(" + dados + ")");
+    document.body.classList.add("com-foto");
+  } else {
+    document.body.classList.remove("com-foto");
+  }
+}
+try { aplicarFoto(localStorage.getItem("jogos:foto")); } catch (e) {}
+document.getElementById("fotoFundo").addEventListener("change", (ev) => {
+  const arquivo = ev.target.files[0];
+  if (!arquivo) return;
+  const img = new Image();
+  img.onload = () => {
+    const escala = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const tela = document.createElement("canvas");
+    tela.width = Math.round(img.width * escala);
+    tela.height = Math.round(img.height * escala);
+    tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
+    const dados = tela.toDataURL("image/jpeg", 0.82);
+    try { localStorage.setItem("jogos:foto", dados); } catch (e) {}
+    aplicarFoto(dados);
+    mostrarToast("Foto de fundo aplicada. 📸", null);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(arquivo);
+});
+document.getElementById("btnTirarFoto").addEventListener("click", () => {
+  try { localStorage.removeItem("jogos:foto"); } catch (e) {}
+  aplicarFoto(null);
 });
 const seletorTema = document.getElementById("tema");
 try { seletorTema.value = localStorage.getItem(CHAVE_TEMA) || "auto"; } catch (e) {}
