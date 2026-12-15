@@ -63,6 +63,7 @@ details.ano>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:1
 details.ano>summary .resumo{color:var(--aba-texto,var(--muted));opacity:.85}
 details.ano>summary::-webkit-details-marker{display:none}
 details.ano>summary .resumo{font-size:13px;color:var(--muted);font-weight:400;text-align:right}
+.btn-compartilhar-ano{background:none;border:none;color:inherit;font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}
 details.ano>summary .seta{transition:transform .15s;color:var(--accent)}
 details.ano[open]>summary .seta{transform:rotate(90deg)}
 .cartao{border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;align-items:flex-start}
@@ -189,6 +190,7 @@ header{position:sticky}
       <button class="botao perigo" id="btnApagarTudo">Apagar minha lista</button>
     </div>
     <div class="linha-botoes" style="margin-top:18px">
+      <button class="botao secundario" id="btnCancelarAjustes">Cancelar</button>
       <button class="botao" id="btnFecharAjustes">Fechar</button>
     </div>
   </dialog>
@@ -222,6 +224,7 @@ header{position:sticky}
   <input type="date" id="campoData">
   <label class="campo" for="campoObs">Observação (opcional)</label>
   <textarea id="campoObs" placeholder="Horas, dificuldade, como foi..."></textarea>
+  <label class="mitica-check"><input type="checkbox" id="campoAndamento"> 🎮 Ainda estou jogando (em andamento)</label>
   <label class="mitica-check"><input type="checkbox" id="campoMitica"> <svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="miticaEstrela" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fc0"/><stop offset="55%" stop-color="#f43f8e"/><stop offset="100%" stop-color="#c9185f"/></linearGradient></defs><polygon points="24,3 29,16.5 43.5,14.5 34,24 43.5,33.5 29,31.5 24,45 19,31.5 4.5,33.5 14,24 4.5,14.5 19,16.5" fill="url(#miticaEstrela)"/><polygon points="24,14 31,24 24,34 17,24" fill="#ffe3f0"/><polygon points="24,14 31,24 24,24" fill="#fff5fa"/><polygon points="24,34 17,24 24,24" fill="#ffc7de"/></svg> Conquista Mítica (todas as conquistas)</label>
   <label class="mitica-check"><input type="checkbox" id="campoPlatina"> <svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="miticaEstrela" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fc0"/><stop offset="55%" stop-color="#f43f8e"/><stop offset="100%" stop-color="#c9185f"/></linearGradient></defs><polygon points="24,3 29,16.5 43.5,14.5 34,24 43.5,33.5 29,31.5 24,45 19,31.5 4.5,33.5 14,24 4.5,14.5 19,16.5" fill="url(#miticaEstrela)"/><polygon points="24,14 31,24 24,34 17,24" fill="#ffe3f0"/><polygon points="24,14 31,24 24,24" fill="#fff5fa"/><polygon points="24,34 17,24 24,24" fill="#ffc7de"/></svg> Platina (todas as conquistas)</label>
   <div class="linha-botoes">
@@ -242,7 +245,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.13.2";
+const VERSAO = "1.14.0";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -308,10 +311,12 @@ function hojeISO() {
 }
 // Seção do jogo: "Antes de 2023" para os antigos marcados, senão o ano da data.
 function secaoDe(j) {
+  if (j.e) return "🎮 Em andamento";
   if (j.antes) return "Antes de 2023";
   return j.d ? j.d.slice(0, 4) : "Sem data";
 }
 function ordemSecao(s) {
+  if (s === "🎮 Em andamento") return 9999;
   if (s === "Antes de 2023") return -1;
   if (s === "Sem data") return -2;
   return parseInt(s, 10) || 0;
@@ -320,9 +325,9 @@ function ordemSecao(s) {
 function renderizar() {
   const termo = document.getElementById("busca").value.trim().toLowerCase();
   const soMiticas = document.getElementById("soMiticas").checked;
-  document.getElementById("totalJogos").textContent = jogos.length;
-  document.getElementById("totalMiticas").textContent = jogos.filter(j => j.m).length;
-  const totalPlatinas = jogos.filter(j => j.p).length;
+  document.getElementById("totalJogos").textContent = jogos.filter(j => !j.e).length;
+  document.getElementById("totalMiticas").textContent = jogos.filter(j => j.m && !j.e).length;
+  const totalPlatinas = jogos.filter(j => j.p && !j.e).length;
   document.getElementById("totalPlatinas").textContent = totalPlatinas;
   document.getElementById("placarPlatina").style.display = totalPlatinas ? "" : "none";
   document.querySelector(".contadores").classList.toggle("com-platina", !!totalPlatinas);
@@ -359,6 +364,7 @@ function renderizar() {
           (j.o ? '<div class="obs">' + esc(j.o) + "</div>" : "") +
         "</div>" +
         '<div class="acoes">' +
+          (j.e ? '<button data-zerei="' + j.id + '">Zerei! 🎉</button>' : "") +
           '<button data-editar="' + j.id + '">Editar</button>' +
         "</div>" +
       "</div>").join("");
@@ -367,10 +373,26 @@ function renderizar() {
       (itens.length === 1 ? " jogo" : " jogos") +
       (miticas ? " · " + miticas + (miticas === 1 ? " Mítica" : " Míticas") : "") +
       (platinas ? " · " + platinas + (platinas === 1 ? " Platina" : " Platinas") : "") +
-      "</span></summary>" + cartoes + "</details>";
+      "</span>" + (nome !== "🎮 Em andamento"
+        ? '<button class="btn-compartilhar-ano" data-compartilhar="' + esc(nome) +
+          '" aria-label="Compartilhar imagem de ' + esc(nome) + '" title="Compartilhar">⤴</button>' : "") +
+      "</summary>" + cartoes + "</details>";
   }).join("");
   lista.querySelectorAll("[data-editar]").forEach(b =>
     b.addEventListener("click", () => abrirFormulario(b.dataset.editar)));
+  lista.querySelectorAll("[data-zerei]").forEach(b =>
+    b.addEventListener("click", () => {
+      const j = jogos.find(x => x.id === b.dataset.zerei);
+      if (!j) return;
+      j.e = false; j.d = hojeISO();
+      salvar(); renderizar();
+      mostrarToast("Parabéns! " + j.n + " entrou para os zerados. 🎉", null);
+    }));
+  lista.querySelectorAll("[data-compartilhar]").forEach(b =>
+    b.addEventListener("click", ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      compartilharImagem(b.dataset.compartilhar);
+    }));
 }
 
 // ---------- Código de guardar/restaurar ----------
@@ -419,7 +441,7 @@ async function lerCodigo(codigo) {
   if (!Array.isArray(dados)) throw new Error("código inválido");
   const lista = dados.filter(a => Array.isArray(a) && a[0]).map(a => ({
     id: novoId(), n: String(a[0]), m: !!a[1],
-    d: String(a[2] || ""), o: String(a[3] || ""), antes: !!a[4], p: !!a[5]
+    d: String(a[2] || ""), o: String(a[3] || ""), antes: !!a[4], p: !!a[5], e: !!a[6]
   }));
   if (!lista.length) throw new Error("código inválido");
   return lista;
@@ -440,6 +462,7 @@ function abrirFormulario(id) {
   document.getElementById("campoData").value = j ? (j.d || "") : hojeISO();
   document.getElementById("campoObs").value = j ? (j.o || "") : "";
   document.getElementById("campoMitica").checked = j ? !!j.m : false;
+  document.getElementById("campoAndamento").checked = j ? !!j.e : false;
   document.getElementById("campoPlatina").checked = j ? !!j.p : false;
   document.getElementById("btnExcluirJogo").style.display = j ? "" : "none";
   document.getElementById("dlgJogo").showModal();
@@ -453,6 +476,7 @@ function salvarFormulario() {
     d: document.getElementById("campoData").value || "",
     o: document.getElementById("campoObs").value.trim(),
     m: document.getElementById("campoMitica").checked,
+    e: document.getElementById("campoAndamento").checked,
     p: document.getElementById("campoPlatina").checked
   };
   if (editandoId) {
@@ -563,9 +587,9 @@ document.getElementById("arquivoRestaurar").addEventListener("change", async ev 
   document.getElementById("btnRestaurar").click();
   ev.target.value = "";
 });
-document.getElementById("btnImagem").addEventListener("click", async () => {
-  const ano = String(new Date().getFullYear());
-  const doAno = jogos.filter(j => !j.antes && j.d && j.d.startsWith(ano))
+async function compartilharImagem(secao) {
+  const ano = secao || String(new Date().getFullYear());
+  const doAno = jogos.filter(j => !j.e && secaoDe(j) === ano)
     .sort((a, b) => a.d.localeCompare(b.d));
   const miticas = doAno.filter(j => j.m).length;
   const platinas = doAno.filter(j => j.p).length;
@@ -585,11 +609,8 @@ document.getElementById("btnImagem").addEventListener("click", async () => {
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 84px Georgia, serif";
-  ctx.fillText("Jogos Zerados", W / 2, 140);
-  ctx.font = "52px Georgia, serif";
-  ctx.fillStyle = "#ffd9e8";
-  ctx.fillText(ano, W / 2, 215);
+  ctx.font = "bold 96px Georgia, serif";
+  ctx.fillText(ano, W / 2, 165);
   ctx.font = "bold 64px system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(doAno.length + " jogos zerados", W / 2, 315);
@@ -616,7 +637,7 @@ document.getElementById("btnImagem").addEventListener("click", async () => {
   ctx.textAlign = "center";
   ctx.font = "34px system-ui, sans-serif";
   ctx.fillStyle = "#8b95a5";
-  ctx.fillText("fabusaline18-web.github.io/jogos-zerados", W / 2, H - 50);
+  ctx.fillText("Jogos Zerados · fabusaline18-web.github.io/jogos-zerados", W / 2, H - 50);
   canvas.toBlob(async blob => {
     const arquivo = new File([blob], "jogos-zerados-" + ano + ".png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
@@ -628,6 +649,45 @@ document.getElementById("btnImagem").addEventListener("click", async () => {
     a.click();
     URL.revokeObjectURL(a.href);
   }, "image/png");
+}
+document.getElementById("btnImagem").addEventListener("click", () => compartilharImagem());
+// reorganiza as configurações: código vai para o fim
+(function () {
+  const painel = document.getElementById("painelAjustes");
+  const intro = painel.querySelector("p.hint");
+  const rotuloGuardar = painel.querySelector('label[for="codigoGuardar"]');
+  const campoGuardar = document.getElementById("codigoGuardar");
+  const botoesGuardar = campoGuardar.nextElementSibling;
+  const vazio = botoesGuardar.nextElementSibling;
+  const rotuloRestaurar = painel.querySelector('label[for="codigoRestaurar"]');
+  const campoRestaurar = document.getElementById("codigoRestaurar");
+  const botoesRestaurar = campoRestaurar.nextElementSibling;
+  const titulo = document.createElement("p");
+  titulo.className = "hint"; titulo.style.marginTop = "22px";
+  titulo.innerHTML = "<b>Guardar / restaurar sua lista:</b>";
+  const fechar = document.getElementById("btnFecharAjustes").parentElement;
+  [titulo, intro, rotuloGuardar, campoGuardar, botoesGuardar, vazio,
+   rotuloRestaurar, campoRestaurar, botoesRestaurar]
+    .forEach(el => painel.insertBefore(el, fechar));
+})();
+// cancelar volta as configurações como estavam ao abrir
+let fotoAjustes = null;
+const CHAVES_AJUSTES = ["jogos:theme", "jogos:area-cabecalho", "jogos:area-aba",
+  "jogos:cor", "jogos:cor-aba", "jogos:foto"];
+document.getElementById("btnAjustes").addEventListener("click", () => {
+  fotoAjustes = {};
+  CHAVES_AJUSTES.forEach(k => { fotoAjustes[k] = localStorage.getItem(k); });
+});
+document.getElementById("btnCancelarAjustes").addEventListener("click", () => {
+  if (fotoAjustes) {
+    CHAVES_AJUSTES.forEach(k => {
+      if (fotoAjustes[k] === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, fotoAjustes[k]);
+    });
+    aplicarTema(); aplicarArea("cabecalho"); aplicarArea("aba"); aplicarFoto();
+    montarPersonalizacao();
+  }
+  document.getElementById("painelAjustes").close();
 });
 document.getElementById("btnCopiar").addEventListener("click", async () => {
   const campo = document.getElementById("codigoGuardar");
