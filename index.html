@@ -103,6 +103,7 @@ dialog label.mitica-check input{width:22px;height:22px;accent-color:#2ea043}
 #toast.mostrar{display:flex;transform:translateX(-50%)}
 #toast button{background:none;border:none;color:#7ce787;font-weight:700;font-size:15px;cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
+.icone-mitica{width:1.25em;height:1.25em;vertical-align:-0.28em}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
   <h1>🎮 Jogos Zerados</h1>
   <div class="contadores">
     <span><b id="totalJogos">0</b> jogos zerados</span>
-    <span>🏆 <b id="totalMiticas">0</b> Míticas</span>
+    <span><svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#123d1f"/><polygon points="24.0,9.0 27.5,17.9 37.0,16.5 31.0,24.0 37.0,31.5 27.5,30.1 24.0,39.0 20.5,30.1 11.0,31.5 17.0,24.0 11.0,16.5 20.5,17.9" fill="#52b788"/><ellipse cx="40.9" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(120 40.9 33.8)"/><ellipse cx="7.1" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(60 7.1 33.8)"/><ellipse cx="43.4" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(95 43.4 25.7)"/><ellipse cx="4.6" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(85 4.6 25.7)"/><ellipse cx="42.3" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(70 42.3 17.3)"/><ellipse cx="5.7" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(110 5.7 17.3)"/><ellipse cx="37.8" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(45 37.8 10.2)"/><ellipse cx="10.2" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(135 10.2 10.2)"/><ellipse cx="30.7" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(20 30.7 5.7)"/><ellipse cx="17.3" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(160 17.3 5.7)"/></svg> <b id="totalMiticas">0</b> Míticas</span>
   </div>
   <div class="busca">
     <input type="search" id="busca" placeholder="Buscar jogo..." aria-label="Buscar jogo">
@@ -154,7 +155,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
 
 <dialog id="dlgPrimeiraVez">
   <h2>🎮 Bem-vindo ao Jogos Zerados!</h2>
-  <p>Aqui você guarda os jogos que já zerou, com data, observação e o selo de Conquista Mítica 🏆 para os que você fez todas as conquistas.</p>
+  <p>Aqui você guarda os jogos que já zerou, com data, observação e o selo de Conquista Mítica <svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#123d1f"/><polygon points="24.0,9.0 27.5,17.9 37.0,16.5 31.0,24.0 37.0,31.5 27.5,30.1 24.0,39.0 20.5,30.1 11.0,31.5 17.0,24.0 11.0,16.5 20.5,17.9" fill="#52b788"/><ellipse cx="40.9" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(120 40.9 33.8)"/><ellipse cx="7.1" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(60 7.1 33.8)"/><ellipse cx="43.4" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(95 43.4 25.7)"/><ellipse cx="4.6" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(85 4.6 25.7)"/><ellipse cx="42.3" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(70 42.3 17.3)"/><ellipse cx="5.7" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(110 5.7 17.3)"/><ellipse cx="37.8" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(45 37.8 10.2)"/><ellipse cx="10.2" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(135 10.2 10.2)"/><ellipse cx="30.7" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(20 30.7 5.7)"/><ellipse cx="17.3" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(160 17.3 5.7)"/></svg> para os que você fez todas as conquistas.</p>
   <p>Você quer começar do zero ou já tem um código para restaurar sua lista?</p>
   <div class="linha-botoes">
     <button class="botao" id="btnComecarZero">Começar do zero</button>
@@ -176,7 +177,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
   <input type="date" id="campoData">
   <label class="campo" for="campoObs">Observação (opcional)</label>
   <textarea id="campoObs" placeholder="Horas, dificuldade, como foi..."></textarea>
-  <label class="mitica-check"><input type="checkbox" id="campoMitica"> 🏆 Conquista Mítica (todas as conquistas)</label>
+  <label class="mitica-check"><input type="checkbox" id="campoMitica"> <svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#123d1f"/><polygon points="24.0,9.0 27.5,17.9 37.0,16.5 31.0,24.0 37.0,31.5 27.5,30.1 24.0,39.0 20.5,30.1 11.0,31.5 17.0,24.0 11.0,16.5 20.5,17.9" fill="#52b788"/><ellipse cx="40.9" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(120 40.9 33.8)"/><ellipse cx="7.1" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(60 7.1 33.8)"/><ellipse cx="43.4" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(95 43.4 25.7)"/><ellipse cx="4.6" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(85 4.6 25.7)"/><ellipse cx="42.3" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(70 42.3 17.3)"/><ellipse cx="5.7" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(110 5.7 17.3)"/><ellipse cx="37.8" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(45 37.8 10.2)"/><ellipse cx="10.2" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(135 10.2 10.2)"/><ellipse cx="30.7" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(20 30.7 5.7)"/><ellipse cx="17.3" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(160 17.3 5.7)"/></svg> Conquista Mítica (todas as conquistas)</label>
   <div class="linha-botoes">
     <button class="botao" id="btnSalvarJogo">Salvar</button>
     <button class="botao secundario" id="btnCancelarJogo">Cancelar</button>
@@ -194,7 +195,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 0}
 
 <script>
 "use strict";
-const VERSAO = "1.0.1";
+const VERSAO = "1.0.2";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -283,7 +284,7 @@ function renderizar() {
       '<div class="cartao' + (j.m ? " mitica" : "") + '">' +
         '<div class="info">' +
           '<div class="nome">' + esc(j.n) +
-            (j.m ? '<span class="selo">🏆 Mítica</span>' : "") + "</div>" +
+            (j.m ? '<span class="selo"><svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#123d1f"/><polygon points="24.0,9.0 27.5,17.9 37.0,16.5 31.0,24.0 37.0,31.5 27.5,30.1 24.0,39.0 20.5,30.1 11.0,31.5 17.0,24.0 11.0,16.5 20.5,17.9" fill="#52b788"/><ellipse cx="40.9" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(120 40.9 33.8)"/><ellipse cx="7.1" cy="33.8" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(60 7.1 33.8)"/><ellipse cx="43.4" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(95 43.4 25.7)"/><ellipse cx="4.6" cy="25.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(85 4.6 25.7)"/><ellipse cx="42.3" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(70 42.3 17.3)"/><ellipse cx="5.7" cy="17.3" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(110 5.7 17.3)"/><ellipse cx="37.8" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(45 37.8 10.2)"/><ellipse cx="10.2" cy="10.2" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(135 10.2 10.2)"/><ellipse cx="30.7" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(20 30.7 5.7)"/><ellipse cx="17.3" cy="5.7" rx="4.6" ry="2" fill="#7ac74f" transform="rotate(160 17.3 5.7)"/></svg> Mítica</span>' : "") + "</div>" +
           (j.d ? '<div class="data">' + (j.antes ? "Última conquista: " : "") + dataBR(j.d) + "</div>" : "") +
           (j.o ? '<div class="obs">' + esc(j.o) + "</div>" : "") +
         "</div>" +
