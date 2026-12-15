@@ -53,7 +53,7 @@ header h1 .icone-xbox{width:40px;height:40px;flex:none}
   padding:0 12px;border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap}
 .busca input[type=checkbox]{width:18px;height:18px;accent-color:#7ce787}
 main{max-width:760px;margin:0 auto;padding:14px 14px 0}
-details.ano{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+details.ano{background:color-mix(in srgb,var(--surface) calc(var(--opacidade-aba,100) * 1%),transparent);border:1px solid var(--border);border-radius:14px;
   margin-bottom:12px;overflow:hidden}
 details.ano>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:18px;font-weight:700;
   display:flex;justify-content:space-between;gap:10px;align-items:center;
@@ -235,7 +235,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.10.2";
+const VERSAO = "1.10.3";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -635,7 +635,7 @@ function aplicarArea(area) {
     const op = Math.max(0, Math.min(100, Number(cfg.opacidade ?? 100)));
     raiz.setProperty(AREAS[area].variavel,
       "color-mix(in srgb,var(--surface) " + op + "%,transparent)");
-    if (area === "aba") raiz.removeProperty("--aba-texto");
+    if (area === "aba") { raiz.removeProperty("--aba-texto"); raiz.setProperty("--opacidade-aba", op); }
   } else {
     const c2 = resolver(cfg.cor2) || c1;
     const v = Math.max(0, Math.min(100, Number(cfg.intensidade) || 0));
@@ -657,6 +657,7 @@ function aplicarArea(area) {
     }
     raiz.setProperty(AREAS[area].variavel, fundo);
     if (area === "cabecalho") raiz.setProperty("--opacidade-cabecalho", opacidade);
+    if (area === "aba") raiz.setProperty("--opacidade-aba", opacidade);
     if (area === "aba") raiz.setProperty("--aba-texto", "#ffffff");
     if (area === "cabecalho") {
       raiz.setProperty("--header", c1.header);
