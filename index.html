@@ -56,7 +56,10 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 0}
 details.ano{background:var(--surface);border:1px solid var(--border);border-radius:14px;
   margin-bottom:12px;overflow:hidden}
 details.ano>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:18px;font-weight:700;
-  display:flex;justify-content:space-between;gap:10px;align-items:center}
+  display:flex;justify-content:space-between;gap:10px;align-items:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--aba,var(--surface)) 82%,#ffffff),var(--aba,var(--surface)) 45%,color-mix(in srgb,var(--aba,var(--surface)) 60%,#000000));
+  color:var(--aba-texto,var(--text))}
+details.ano>summary .resumo{color:var(--aba-texto,var(--muted));opacity:.85}
 details.ano>summary::-webkit-details-marker{display:none}
 details.ano>summary .resumo{font-size:13px;color:var(--muted);font-weight:400;text-align:right}
 details.ano>summary .seta{transition:transform .15s;color:var(--accent)}
@@ -170,6 +173,8 @@ header{position:sticky}
     </select>
     <p class="hint" style="margin-top:18px"><b>Cor do aplicativo:</b></p>
     <div class="cores" id="cores"></div>
+    <p class="hint" style="margin-top:18px"><b>Cor das abas dos anos:</b> só a barrinha do ano muda; dentro continua como está.</p>
+    <div class="cores" id="coresAbas"></div>
     <p class="hint" style="margin-top:18px"><b>Foto de fundo:</b> escolha uma foto do aparelho (vale baixar uma do Pinterest antes e escolher aqui). Ela fica só neste aparelho.</p>
     <div class="linha-botoes">
       <label class="botao secundario" style="cursor:pointer">Escolher foto<input type="file" id="fotoFundo" accept="image/*" hidden></label>
@@ -233,7 +238,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.4.6";
+const VERSAO = "1.5.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -598,6 +603,34 @@ Object.entries(CORES).forEach(([chave, c]) => {
   caixaCores.appendChild(b);
 });
 try { aplicarCor(localStorage.getItem("jogos:cor") || "verde"); } catch (e) { aplicarCor("verde"); }
+function aplicarCorAba(chave) {
+  const raiz = document.documentElement.style;
+  if (chave && CORES[chave]) {
+    raiz.setProperty("--aba", CORES[chave].header);
+    raiz.setProperty("--aba-texto", "#ffffff");
+  } else {
+    raiz.removeProperty("--aba");
+    raiz.removeProperty("--aba-texto");
+    chave = "";
+  }
+  document.querySelectorAll("#coresAbas button").forEach(b =>
+    b.classList.toggle("ativa", b.dataset.cor === chave));
+  try { localStorage.setItem("jogos:cor-aba", chave); } catch (e) {}
+}
+const caixaAbas = document.getElementById("coresAbas");
+const btnPadrao = document.createElement("button");
+btnPadrao.dataset.cor = ""; btnPadrao.title = "Padrão"; btnPadrao.setAttribute("aria-label", "Padrão");
+btnPadrao.style.background = "linear-gradient(135deg,#3a4356 50%,#171c26 50%)";
+btnPadrao.addEventListener("click", () => aplicarCorAba(""));
+caixaAbas.appendChild(btnPadrao);
+Object.entries(CORES).forEach(([chave, c]) => {
+  const b = document.createElement("button");
+  b.dataset.cor = chave; b.title = c.nome; b.setAttribute("aria-label", c.nome);
+  b.style.background = c.botao;
+  b.addEventListener("click", () => aplicarCorAba(chave));
+  caixaAbas.appendChild(b);
+});
+try { aplicarCorAba(localStorage.getItem("jogos:cor-aba") || ""); } catch (e) {}
 function aplicarFoto(dados) {
   if (dados) {
     document.documentElement.style.setProperty("--foto-fundo", "url(" + dados + ")");
