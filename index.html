@@ -135,11 +135,11 @@ html[data-theme="light"] body.com-foto::after{
   background:color-mix(in srgb,#ffffff calc(var(--opacidade-cabecalho,100) * .14%),transparent);border:none;color:#fff;font-size:20px;
   width:42px;height:42px;border-radius:50%;cursor:pointer;line-height:1}
 header{position:sticky}
-#painelAjustes .linha-botoes:last-child{position:sticky;bottom:-20px;
+#painelAjustes .linha-botoes:last-child,#dlgNovidades .linha-botoes:last-child{position:sticky;bottom:-20px;
   background:var(--surface);padding:14px 0 20px;margin:18px -20px -20px;
   padding-left:20px;padding-right:20px;border-top:1px solid var(--border);
   justify-content:flex-end;z-index:2}
-#painelAjustes{padding-bottom:0}
+#painelAjustes,#dlgNovidades{padding-bottom:0}
 </style>
 </head>
 <body>
@@ -250,7 +250,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.1";
+const VERSAO = "1.14.2";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -646,7 +646,9 @@ async function compartilharImagem(secao) {
   canvas.toBlob(async blob => {
     const arquivo = new File([blob], "jogos-zerados-" + ano + ".png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-      try { await navigator.share({ files: [arquivo], title: "Meus jogos zerados de " + ano }); return; } catch (e) {}
+      try { await navigator.share({ files: [arquivo], title: "Meus jogos zerados de " + ano }); }
+      catch (e) { /* cancelou o compartilhamento: não baixa nada */ }
+      return;
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
