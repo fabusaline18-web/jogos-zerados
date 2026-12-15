@@ -114,10 +114,16 @@ html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
 .cores{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .cores button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .cores button.ativa{border-color:var(--text)}
+
+#btnAjustes{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;
+  background:rgba(255,255,255,.14);border:none;color:#fff;font-size:20px;
+  width:42px;height:42px;border-radius:50%;cursor:pointer;line-height:1}
+header{position:sticky}
 </style>
 </head>
 <body>
 <header>
+  <button id="btnAjustes" aria-label="Configurações" title="Configurações">⚙️</button>
   <h1><svg class="icone-xbox" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#107c10"/><path d="M13 10 Q24 20 35 10 Q30 4 24 4 Q18 4 13 10 Z" fill="#fff"/><path d="M10 13 Q20 24 10 35 Q4 30 4 24 Q4 18 10 13 Z" fill="#fff" opacity="0"/><path d="M14 12 Q24 22 34 12 L37 15 Q27 25 24 28 Q21 25 11 15 Z" fill="#fff"/><path d="M14 36 Q24 26 34 36 L37 33 Q27 23 24 20 Q21 23 11 33 Z" fill="#fff"/></svg> Jogos Zerados</h1>
   <div class="contadores">
     <span><svg class="icone-xbox" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#107c10"/><path d="M13 10 Q24 20 35 10 Q30 4 24 4 Q18 4 13 10 Z" fill="#fff"/><path d="M10 13 Q20 24 10 35 Q4 30 4 24 Q4 18 10 13 Z" fill="#fff" opacity="0"/><path d="M14 12 Q24 22 34 12 L37 15 Q27 25 24 28 Q21 25 11 15 Z" fill="#fff"/><path d="M14 36 Q24 26 34 36 L37 33 Q27 23 24 20 Q21 23 11 33 Z" fill="#fff"/></svg> <b id="totalJogos">0</b> jogos zerados</span>
@@ -132,8 +138,8 @@ html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
 <main>
   <div id="lista"></div>
 
-  <details class="painel" id="painelAjustes">
-    <summary>⚙️ Ajustes, guardar e restaurar</summary>
+  <dialog id="painelAjustes">
+    <h2>⚙️ Configurações</h2>
     <p class="hint">Sua lista fica salva só neste aparelho. Para passar para outro celular ou se proteger de uma limpeza de dados, copie o código abaixo e guarde (por exemplo, mandando para você mesmo). Para restaurar, cole o código e toque em Restaurar — isso troca a lista atual pela do código.</p>
     <label class="hint" for="codigoGuardar"><b>Seu código (guardar):</b></label>
     <textarea id="codigoGuardar" readonly></textarea>
@@ -163,7 +169,10 @@ html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
       <button class="botao secundario" id="btnNovidades">O que há de novo</button>
       <button class="botao perigo" id="btnApagarTudo">Apagar minha lista</button>
     </div>
-  </details>
+    <div class="linha-botoes" style="margin-top:18px">
+      <button class="botao" id="btnFecharAjustes">Fechar</button>
+    </div>
+  </dialog>
   <footer>Jogos Zerados · versão <span id="versao"></span> · sua lista fica só no seu aparelho</footer>
 </main>
 
@@ -198,6 +207,7 @@ html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
   <div class="linha-botoes">
     <button class="botao" id="btnSalvarJogo">Salvar</button>
     <button class="botao secundario" id="btnCancelarJogo">Cancelar</button>
+    <button class="botao perigo" id="btnExcluirJogo" style="display:none">Excluir jogo</button>
   </div>
 </dialog>
 
@@ -212,7 +222,7 @@ html[data-theme="light"] body.com-foto::after{background:rgba(255,255,255,.55)}
 
 <script>
 "use strict";
-const VERSAO = "1.1.0";
+const VERSAO = "1.2.0";
 const NOVIDADES = {
   "1.0.0": "<p><b>Versão 1.0.0 — o aplicativo nasceu! 🎮</b></p><ul>" +
     "<li>Sua lista de jogos zerados por ano, com busca e filtro de Míticas 🏆</li>" +
@@ -307,7 +317,6 @@ function renderizar() {
         "</div>" +
         '<div class="acoes">' +
           '<button data-editar="' + j.id + '">Editar</button>' +
-          '<button data-excluir="' + j.id + '">Excluir</button>' +
         "</div>" +
       "</div>").join("");
     return '<details class="ano"' + aberto + "><summary><span><span class=\"seta\">▶</span> " +
@@ -318,8 +327,6 @@ function renderizar() {
   }).join("");
   lista.querySelectorAll("[data-editar]").forEach(b =>
     b.addEventListener("click", () => abrirFormulario(b.dataset.editar)));
-  lista.querySelectorAll("[data-excluir]").forEach(b =>
-    b.addEventListener("click", () => excluirJogo(b.dataset.excluir)));
 }
 
 // ---------- Código de guardar/restaurar ----------
@@ -389,6 +396,7 @@ function abrirFormulario(id) {
   document.getElementById("campoData").value = j ? (j.d || "") : hojeISO();
   document.getElementById("campoObs").value = j ? (j.o || "") : "";
   document.getElementById("campoMitica").checked = j ? !!j.m : false;
+  document.getElementById("btnExcluirJogo").style.display = j ? "" : "none";
   document.getElementById("dlgJogo").showModal();
   if (!j) document.getElementById("campoNome").focus();
 }
@@ -463,6 +471,14 @@ document.getElementById("btnNovo").addEventListener("click", () => abrirFormular
 document.getElementById("btnSalvarJogo").addEventListener("click", salvarFormulario);
 document.getElementById("btnCancelarJogo").addEventListener("click", () =>
   document.getElementById("dlgJogo").close());
+document.getElementById("btnExcluirJogo").addEventListener("click", () => {
+  document.getElementById("dlgJogo").close();
+  if (editandoId) excluirJogo(editandoId);
+});
+document.getElementById("btnAjustes").addEventListener("click", () =>
+  document.getElementById("painelAjustes").showModal());
+document.getElementById("btnFecharAjustes").addEventListener("click", () =>
+  document.getElementById("painelAjustes").close());
 document.getElementById("toastDesfazer").addEventListener("click", () => {
   if (desfazerAcao) desfazerAcao();
   document.getElementById("toast").classList.remove("mostrar");
@@ -612,7 +628,7 @@ document.getElementById("btnTenhoCodigo").addEventListener("click", () => {
   try { localStorage.setItem(CHAVE_VERSAO, VERSAO); } catch (e) {}
   document.getElementById("dlgPrimeiraVez").close();
   const painel = document.getElementById("painelAjustes");
-  painel.open = true;
+  painel.showModal();
   painel.scrollIntoView({ behavior: "smooth" });
   document.getElementById("codigoRestaurar").focus();
 });
