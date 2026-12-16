@@ -190,7 +190,6 @@ header{position:sticky}
       <button class="botao secundario" id="btnTirarFoto">Tirar foto de fundo</button>
     </div>
     <div class="linha-botoes" style="margin-top:18px">
-      <button class="botao" id="btnImagem">Compartilhar imagem do ano</button>
       <button class="botao secundario" id="btnNovidades">O que há de novo</button>
       <button class="botao perigo" id="btnApagarTudo">Apagar minha lista</button>
     </div>
@@ -250,8 +249,9 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.6";
+const VERSAO = "1.14.7";
 const NOVIDADES = {
+  "1.14.7": "<p><b>1.14.7</b> — saiu o botão redundante de compartilhar das Configurações; cada ano tem o seu.</p>",
   "1.14.6": "<p><b>1.14.6</b> — histórico de novidades atualizado até aqui.</p>",
   "1.14.5": "<p><b>1.14.5</b> — as abas não abrem sozinhas ao atualizar.</p>",
   "1.14.4": "<p><b>1.14.4</b> — sem data no cartão de jogo em andamento.</p>",
@@ -666,7 +666,6 @@ async function compartilharImagem(secao) {
     URL.revokeObjectURL(a.href);
   }, "image/png");
 }
-document.getElementById("btnImagem").addEventListener("click", () => compartilharImagem());
 // reorganiza as configurações: código vai para o fim
 (function () {
   const painel = document.getElementById("painelAjustes");
