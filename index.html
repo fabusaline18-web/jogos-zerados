@@ -233,6 +233,7 @@ header{position:sticky}
   <label class="mitica-check"><input type="checkbox" id="campoPlatina"> <svg class="icone-mitica" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="miticaEstrela" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fc0"/><stop offset="55%" stop-color="#f43f8e"/><stop offset="100%" stop-color="#c9185f"/></linearGradient></defs><polygon points="24,3 29,16.5 43.5,14.5 34,24 43.5,33.5 29,31.5 24,45 19,31.5 4.5,33.5 14,24 4.5,14.5 19,16.5" fill="url(#miticaEstrela)"/><polygon points="24,14 31,24 24,34 17,24" fill="#ffe3f0"/><polygon points="24,14 31,24 24,24" fill="#fff5fa"/><polygon points="24,34 17,24 24,24" fill="#ffc7de"/></svg> Platina (todas as conquistas)</label>
   <div class="linha-botoes">
     <button class="botao" id="btnSalvarJogo">Salvar</button>
+    <button class="botao" id="btnZereiJogo" style="display:none">Zerei! 🎉</button>
     <button class="botao secundario" id="btnCancelarJogo">Cancelar</button>
     <button class="botao perigo" id="btnExcluirJogo" style="display:none">Excluir jogo</button>
   </div>
@@ -249,8 +250,9 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.7";
+const VERSAO = "1.14.8";
 const NOVIDADES = {
+  "1.14.8": "<p><b>1.14.8</b> — o “Zerei!” foi para dentro do Editar, para escrever a observação antes de zerar.</p>",
   "1.14.7": "<p><b>1.14.7</b> — saiu o botão redundante de compartilhar das Configurações; cada ano tem o seu.</p>",
   "1.14.6": "<p><b>1.14.6</b> — histórico de novidades atualizado até aqui.</p>",
   "1.14.5": "<p><b>1.14.5</b> — as abas não abrem sozinhas ao atualizar.</p>",
@@ -377,7 +379,6 @@ function renderizar() {
           (j.o ? '<div class="obs">' + esc(j.o) + "</div>" : "") +
         "</div>" +
         '<div class="acoes">' +
-          (j.e ? '<button data-zerei="' + j.id + '">Zerei! 🎉</button>' : "") +
           '<button data-editar="' + j.id + '">Editar</button>' +
         "</div>" +
       "</div>").join("");
@@ -393,14 +394,6 @@ function renderizar() {
   }).join("");
   lista.querySelectorAll("[data-editar]").forEach(b =>
     b.addEventListener("click", () => abrirFormulario(b.dataset.editar)));
-  lista.querySelectorAll("[data-zerei]").forEach(b =>
-    b.addEventListener("click", () => {
-      const j = jogos.find(x => x.id === b.dataset.zerei);
-      if (!j) return;
-      j.e = false; j.d = hojeISO();
-      salvar(); renderizar();
-      mostrarToast("Parabéns! " + j.n + " entrou para os zerados. 🎉", null);
-    }));
   lista.querySelectorAll("[data-compartilhar]").forEach(b =>
     b.addEventListener("click", ev => {
       ev.preventDefault(); ev.stopPropagation();
@@ -477,6 +470,7 @@ function abrirFormulario(id) {
   document.getElementById("campoMitica").checked = j ? !!j.m : false;
   document.getElementById("campoAndamento").checked = j ? !!j.e : false;
   atualizarCamposAndamento();
+  document.getElementById("btnZereiJogo").style.display = j && j.e ? "" : "none";
   document.getElementById("campoPlatina").checked = j ? !!j.p : false;
   document.getElementById("btnExcluirJogo").style.display = j ? "" : "none";
   document.getElementById("dlgJogo").showModal();
@@ -713,6 +707,13 @@ function atualizarCamposAndamento() {
   document.getElementById("campoPlatina").closest("label").style.display = andamento ? "none" : "";
 }
 document.getElementById("campoAndamento").addEventListener("change", atualizarCamposAndamento);
+document.getElementById("btnZereiJogo").addEventListener("click", () => {
+  document.getElementById("campoAndamento").checked = false;
+  atualizarCamposAndamento();
+  document.getElementById("campoData").value = hojeISO();
+  document.getElementById("btnZereiJogo").style.display = "none";
+  document.getElementById("dlgJogoTitulo").textContent = "Parabéns! 🎉 Confere e salva";
+});
 document.getElementById("btnCopiar").addEventListener("click", async () => {
   const campo = document.getElementById("codigoGuardar");
   campo.select();
