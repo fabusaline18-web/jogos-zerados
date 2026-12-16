@@ -140,6 +140,13 @@ header{position:sticky}
   padding-left:20px;padding-right:20px;border-top:1px solid var(--border);
   justify-content:flex-end;z-index:2}
 #painelAjustes,#dlgNovidades{padding-bottom:0}
+details.abinha{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.abinha>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;background:var(--surface)}
+details.abinha>summary::-webkit-details-marker{display:none}
+details.abinha>summary .seta{display:inline-block;transition:transform .15s;color:var(--accent)}
+details.abinha[open]>summary .seta{transform:rotate(90deg)}
+details.abinha>*:not(summary){margin-left:16px;margin-right:16px}
+details.abinha>*:last-child{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -250,8 +257,9 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.8";
+const VERSAO = "1.15.0";
 const NOVIDADES = {
+  "1.15.0": "<p><b>1.15.0</b> — Configurações em abinhas: Aparência, Guardar/restaurar e Sobre e apagar.</p>",
   "1.14.8": "<p><b>1.14.8</b> — o “Zerei!” foi para dentro do Editar, para escrever a observação antes de zerar.</p>",
   "1.14.7": "<p><b>1.14.7</b> — saiu o botão redundante de compartilhar das Configurações; cada ano tem o seu.</p>",
   "1.14.6": "<p><b>1.14.6</b> — histórico de novidades atualizado até aqui.</p>",
@@ -660,9 +668,20 @@ async function compartilharImagem(secao) {
     URL.revokeObjectURL(a.href);
   }, "image/png");
 }
-// reorganiza as configurações: código vai para o fim
+// configurações em abinhas que abrem e fecham
 (function () {
   const painel = document.getElementById("painelAjustes");
+  const fechar = document.getElementById("btnFecharAjustes").parentElement;
+  function abinha(titulo, elementos) {
+    const d = document.createElement("details");
+    d.className = "abinha";
+    const sum = document.createElement("summary");
+    sum.innerHTML = "<span class=\"seta\">▶</span> " + titulo;
+    d.appendChild(sum);
+    elementos.forEach(el => { if (el) d.appendChild(el); });
+    painel.insertBefore(d, fechar);
+    return d;
+  }
   const intro = painel.querySelector("p.hint");
   const rotuloGuardar = painel.querySelector('label[for="codigoGuardar"]');
   const campoGuardar = document.getElementById("codigoGuardar");
@@ -671,13 +690,16 @@ async function compartilharImagem(secao) {
   const rotuloRestaurar = painel.querySelector('label[for="codigoRestaurar"]');
   const campoRestaurar = document.getElementById("codigoRestaurar");
   const botoesRestaurar = campoRestaurar.nextElementSibling;
-  const titulo = document.createElement("p");
-  titulo.className = "hint"; titulo.style.marginTop = "22px";
-  titulo.innerHTML = "<b>Guardar / restaurar sua lista:</b>";
-  const fechar = document.getElementById("btnFecharAjustes").parentElement;
-  [titulo, intro, rotuloGuardar, campoGuardar, botoesGuardar, vazio,
-   rotuloRestaurar, campoRestaurar, botoesRestaurar]
-    .forEach(el => painel.insertBefore(el, fechar));
+  const rotuloTema = document.getElementById("tema").previousElementSibling;
+  const tema = document.getElementById("tema");
+  const personalizacao = document.getElementById("personalizacao");
+  const rotuloFoto = document.getElementById("fotoFundo").closest(".linha-botoes").previousElementSibling;
+  const botoesFoto = document.getElementById("fotoFundo").closest(".linha-botoes");
+  const botoesGerais = document.getElementById("btnNovidades").parentElement;
+  abinha("🎨 Aparência", [rotuloTema, tema, personalizacao, rotuloFoto, botoesFoto]);
+  abinha("💾 Guardar / restaurar sua lista", [intro, rotuloGuardar, campoGuardar,
+    botoesGuardar, vazio, rotuloRestaurar, campoRestaurar, botoesRestaurar]);
+  abinha("ℹ️ Sobre e apagar", [botoesGerais]);
 })();
 // cancelar volta as configurações como estavam ao abrir
 let fotoAjustes = null;
