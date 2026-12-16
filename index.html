@@ -250,7 +250,7 @@ header{position:sticky}
 
 <script>
 "use strict";
-const VERSAO = "1.14.4";
+const VERSAO = "1.14.5";
 const NOVIDADES = {
   "1.13.1": "<p><b>1.13.1</b> — imagem do ano corrigida e histórico de novidades aqui embaixo.</p>",
   "1.13.0": "<p><b>1.13.0</b> — botão “Compartilhar imagem do ano”: gera a imagem dos jogos zerados no ano para status, Instagram e Facebook.</p>",
@@ -358,7 +358,7 @@ function renderizar() {
     const itens = secoes[nome].slice().sort((a, b) => (b.d || "").localeCompare(a.d || ""));
     const miticas = itens.filter(j => j.m).length;
     const platinas = itens.filter(j => j.p).length;
-    const aberto = filtrando || idx === 0 ? " open" : "";
+    const aberto = filtrando ? " open" : "";
     const cartoes = itens.map(j =>
       '<div class="cartao' + (j.m || j.p ? " mitica" : "") + '">' +
         '<div class="info">' +
